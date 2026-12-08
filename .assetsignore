@@ -1,9 +1,7 @@
-_kaynak
 .git
 .gitignore
 .assetsignore
+.wrangler
 wrangler.jsonc
 bump.sh
-eksik_gorseller.md
-.wrangler
-node_modules
+README.md

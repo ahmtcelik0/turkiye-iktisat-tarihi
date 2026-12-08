@@ -1,6 +1,6 @@
 "use strict";
 {
-const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,CREDITS,TODAY,INTRO,SUL=[],RQ=[],WIKI={},PWIKI={},OTT=[]}=window.D;
+const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],WIKI={},PWIKI={},OTT=[]}=window.D;
 const SULC="#8c3b3b";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
@@ -171,9 +171,9 @@ function personHtml(name){
   const p=PEOPLE[name];
   const su=SUL.find(x=>x[0]===name);
   if(!p&&su){const es=ERAS.filter(e=>overl(e.s,e.e,su[1],su[2])); return `<div class="ph-head">${avatar(name,SULC,"l")}<div><h3 id="pdt">${esc(name)}</h3><div class="s">Osmanlı padişahı · ${fd(su[1])} – ${fd(su[2])} · ${dur(su[1],su[2])}</div></div></div><div class="jump"><button data-showkey="sul${SUL.indexOf(su)}">Çizelgede aç</button>${es.map(e=>`<button data-goera="${e.id}">${esc(e.range)} dönemine git</button>`).join("")}</div>${wlink(WIKI[name])}`}
-  if(!p){const hit=ERAS.flatMap(e=>(e.people||[]).map(x=>[x,e])).find(([x])=>x[0]===name); const cr=CREDITS[name];
+  if(!p){const hit=ERAS.flatMap(e=>(e.people||[]).map(x=>[x,e])).find(([x])=>x[0]===name);
     return `<div class="ph-head">${avatar(name,"#555","l")}<div><h3 id="pdt">${esc(name)}</h3><div class="s">${hit?esc(hit[0][1]):""}</div></div></div>${hit&&hit[0][2]?`<p class="summary">${esc(hit[0][2])}</p>`:""}${hit?`<div class="jump"><button data-goera="${hit[1].id}">${esc(hit[1].range)} dönemine git</button></div>`:""}${wlink(WIKI[name])}`}
-  const cr=CREDITS[name];
+ 
   const roles=p.roles.map(r=>{const gs=r.cat==="fin"||r.cat==="mb"?G.filter(g=>overl(g[2],g[3],r.s,r.e)):[];
     return `<li><div class="rt">${esc(r.t)}${r.p?` <span class="chip rp">${plogo(r.p)}<span>${esc(P[r.p].n)}</span></span>`:""}</div><div class="rd">${fd(r.s)} – ${fdEnd(r.e)} · ${dur(r.s,r.e)} · ${esc(eraOf(r.s).range)} dönemi</div>${r.note?`<div class="rn">${esc(r.note)}</div>`:""}${gs.length?`<div class="rd">Hükümet: ${gs.map(g=>g[0]+". "+(isCBS(g)?"CB kabinesi":esc(g[1].split(" ").pop()))).join(", ")}</div>`:""}<button class="tlbtn" data-showkey="${r.key}">Çizelgede aç</button></li>`}).join("");
   const eras=[...new Set(p.roles.map(r=>eraOf(r.s)))];
