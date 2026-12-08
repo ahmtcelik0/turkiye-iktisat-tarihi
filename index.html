@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Türkiye İktisat Tarihi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap">
+<link rel="stylesheet" href="style.css?v=1796689819">
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="top">
+  <a class="brand" href="#donemler"><span class="b1">Türkiye İktisat Tarihi</span><span class="b2">1838–2026</span></a>
+  <button class="ico" id="openSearch" aria-label="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Ara</span></button>
+</header>
+
+<nav class="tabs" aria-label="Bölümler">
+  <a href="#donemler" data-v="donemler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-9 5-9 8 0s5 9 8 0"/></svg><span>Dönemler</span></a>
+  <a href="#cizelge" data-v="cizelge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M7 12h11M5 18h8"/></svg><span>Çizelge</span></a>
+  <a href="#kisiler" data-v="kisiler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Kişiler</span></a>
+  <a href="#tablolar" data-v="tablolar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Tablolar</span></a>
+  <a href="#calis" data-v="calis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="m9 13 2 2 4-4"/></svg><span>Çalış</span></a>
+</nav>
+
+<main id="main">
+
+<!-- ============ DÖNEMLER ============ -->
+<section class="view" id="v-donemler" data-view="donemler">
+  <div class="hero">
+    <h1>Devlet mi, piyasa mı?</h1>
+    <p class="lede">Tanzimat'tan bugüne Türkiye ekonomisi iki kutup arasında gidip geldi: devletin öncülük ettiği, içe dönük bir sanayileşme ile piyasanın ve dış ticaretin yön verdiği açık bir ekonomi. Grafik her dönemin hâkim iktisat görüşünü gösteriyor. Bir döneme dokunun, konusuna gidin.</p>
+    <figure class="pend" aria-label="Dönemlerin devlet–piyasa ekseninde yeri">
+      <svg id="pend" role="img"></svg>
+      <figcaption>Dönemin ekseni ders kitaplarındaki (Boratav, Kazgan, Pamuk) genel nitelendirmeye göre yaklaşık bir yerleştirmedir; ölçü değil, hatırlatıcıdır.</figcaption>
+    </figure>
+  </div>
+  <div class="eras-wrap">
+    <nav class="eranav" id="eranav" aria-label="Dönemler"></nav>
+    <div class="eras" id="eras"></div>
+  </div>
+</section>
+
+<!-- ============ ÇİZELGE ============ -->
+<section class="view" id="v-cizelge" data-view="cizelge" hidden>
+  <div class="vhead">
+    <h2>Çizelge: kim, ne zaman, hangi politika?</h2>
+    <p class="note">Sürükleyin veya fare tekerleğiyle kaydırın; Ctrl + tekerlek yakınlaştırır. Kırmızı çizgi ortadaki tarih; bir şeride tıklayınca ayrıntısı açılır.</p>
+  </div>
+  <div class="bar">
+    <button id="zo" aria-label="Uzaklaştır">−</button>
+    <button id="zi" aria-label="Yakınlaştır">+</button>
+    <select id="era" aria-label="Döneme git"><option value="">Döneme git</option></select>
+    <button id="b1838">1838</button>
+    <button id="b1923">1923</button>
+    <button id="bnow">Bugün</button>
+    <button id="bfit" title="1838–2026 tek ekranda">Tümü</button>
+    <span class="hint">Sürükle veya tekerlekle kaydır · Ctrl + tekerlek: yakınlaştır</span>
+  </div>
+  <div id="now">
+    <div class="d"><div class="k">Tarih</div><div class="v" id="n0">–</div></div>
+    <div><div class="k" id="n1k">Cumhurbaşkanı</div><div class="v" id="n1">–</div></div>
+    <div><div class="k">Başbakan</div><div class="v" id="n7">–</div></div>
+    <div><div class="k">İktisat politikası</div><div class="v" id="n6">–</div></div>
+    <div><div class="k">Hükümet</div><div class="v" id="n2">–</div></div>
+    <div><div class="k" id="n3k">Maliye Bakanı</div><div class="v" id="n3">–</div></div>
+    <div><div class="k">Merkez Bankası</div><div class="v" id="n5">–</div></div>
+    <div><div class="k">Yönetim sistemi</div><div class="v" id="n4">–</div></div>
+    <button id="nowmore" class="nowmore" aria-expanded="false">Daha fazla</button>
+  </div>
+  <div id="ov" aria-label="1838–2026 genel görünüm"><div id="ovw"></div></div>
+  <div class="wrap">
+    <div class="lab" id="lab"></div>
+    <div class="sc" id="sc"><div class="tl" id="tl"></div></div>
+    <div id="cl"></div>
+  </div>
+  <aside id="det" aria-live="polite" aria-label="Seçilen öğenin ayrıntısı" hidden></aside>
+  <details class="help">
+    <summary>Satırlar ve renkler ne anlatıyor?</summary>
+    <div class="helpbody" id="helpbody"></div>
+  </details>
+</section>
+
+<!-- ============ KİŞİLER ============ -->
+<section class="view" id="v-kisiler" data-view="kisiler" hidden>
+  <div class="vhead">
+    <h2>Kişiler ve partiler</h2>
+    <p class="note">Bir kişiye dokunun: görevleri, tarihleri ve hangi dönemde ne yaptığı açılır.</p>
+  </div>
+  <div class="filters" id="pf" role="group" aria-label="Görev türüne göre süz"></div>
+  <div class="pgrid" id="pgrid"></div>
+  <h3 class="sub">Partiler</h3>
+  <div class="party-grid" id="partyGrid"></div>
+</section>
+
+<!-- ============ TABLOLAR ============ -->
+<section class="view" id="v-tablolar" data-view="tablolar" hidden>
+  <div class="vhead">
+    <h2>Tablolar</h2>
+    <p class="note">Bir satıra dokunursanız çizelgede yeri gösterilir.</p>
+  </div>
+  <div class="acc" id="tables"></div>
+</section>
+
+<!-- ============ ÇALIŞ ============ -->
+<section class="view" id="v-calis" data-view="calis" hidden>
+  <div class="vhead">
+    <h2>Çalış</h2>
+    <p class="note">Hocanın soruları (İngilizce, kısa cevaplı), test, kavram kartları ve sınav notları.</p>
+  </div>
+  <div class="studytabs" role="tablist" aria-label="Çalışma türü">
+    <button role="tab" aria-selected="true" data-s="rq">Hocanın soruları</button>
+    <button role="tab" aria-selected="false" data-s="quiz">Test</button>
+    <button role="tab" aria-selected="false" data-s="cards">Kavram kartları</button>
+    <button role="tab" aria-selected="false" data-s="open">Açık uçlu</button>
+    <button role="tab" aria-selected="false" data-s="exam">Sınavda dikkat</button>
+  </div>
+  <div class="spane" data-s="rq"><p class="note" style="margin-top:0">Ders İngilizce: soru ve kısa cevaplar İngilizce, altta Türkçe not var. Kaynak: hocanın tekrar soruları (Ottoman Empire–1929).</p><label class="selftest"><input type="checkbox" id="rqhide"> Kendini dene: cevapları gizle (soruya dokununca açılır)</label><div id="rql"></div></div>
+  <div class="spane" data-s="quiz" hidden>
+    <div class="qtop"><label>Dönem <select id="qera"><option value="">Hepsi</option></select></label><button id="qn" class="primary">Yeni soru</button><span class="note" id="qs">Doğru: 0 / 0</span></div>
+    <div id="qb"><p class="note">"Yeni soru"ya dokunun. Sorular sitedeki veriden üretilir: bir tarihte kim başbakandı, hangi hükümet hangi partilerdendi, bir olay hangi yıl ve hangi dönemde oldu, dönemin hâkim görüşü neydi.</p></div>
+  </div>
+  <div class="spane" data-s="cards" hidden>
+    <div class="qtop"><label>Dönem <select id="cera"><option value="">Hepsi</option></select></label><span class="note" id="cpos"></span></div>
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Kartı çevir"></div>
+    <div class="cardbtns"><button id="cprev">Önceki</button><button id="cflip" class="primary">Çevir</button><button id="cnext">Sonraki</button></div>
+  </div>
+  <div class="spane" data-s="open" hidden><div id="openq"></div></div>
+  <div class="spane" data-s="exam" hidden><div id="examl"></div></div>
+</section>
+
+<footer class="foot">
+  <p>Kaynaklar: Ders notları (Hafta 1–10), Boratav <i>Türkiye İktisat Tarihi 1908–2015</i>, Kazgan <i>Tanzimat'tan 21. Yüzyıla Türkiye Ekonomisi</i>, Kepenek, Pamuk; hükümet, bakan ve başkan tarihleri Türkçe ve İngilizce Vikipedi listeleriyle karşılaştırıldı. Fotoğraf ve logolar Wikimedia Commons, Vikipedi ve Hazine ve Maliye Bakanlığı sitesinden alındı; kişi ve parti kartlarında Vikipedi bağlantısı var. Sınavda hocanın slaytlarındaki yıllar ve ifadeler esastır.</p>
+  <p id="stamp"></p>
+</footer>
+</main>
+
+<!-- arama -->
+<dialog id="search" closedby="any" aria-label="Ara">
+  <div class="sbox"><input id="q" type="search" placeholder="İsim, olay, kavram, yıl…" autocomplete="off" enterkeyhint="search"><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div id="res" role="listbox"></div>
+</dialog>
+
+<!-- kişi / ayrıntı -->
+<dialog id="pd" closedby="any" aria-labelledby="pdt">
+  <button class="x" data-close aria-label="Kapat">✕</button>
+  <div id="pdb"></div>
+</dialog>
+
+<script src="data.js?v=1796689819"></script>
+<script src="app.js?v=1796689819"></script>
+</body>
+</html>
