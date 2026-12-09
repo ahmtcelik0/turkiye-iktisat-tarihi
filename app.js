@@ -206,15 +206,15 @@ const X=s=>PAD+yrs(ms(s))*pxy;
 const Yy=s=>yrs(Math.max(T0,ms(s)));
 const LX=y=>`calc(${PAD}px + var(--z)*${y.toFixed(4)}px)`;
 let sc,tl,lab,cl,det,BARS=[],selKey=null,dragMoved=false;
-let FS=1,KRR=0,EVR=0,CUR=1; const hh=n=>Math.round(n*FS*CUR); // FS: ekrana sığdırma ölçeği, CUR: satırın kullanıcı çarpanı
+let FS=1,KRR=0,EVR=0; const hh=n=>Math.round(n*FS); // ekrana sığdırma ölçeği
 const LANES=[
 {id:"ax",n:"Yıl",h:24},{id:"sys",n:"Yönetim sistemi",h:28},{id:"kr",n:"Kritik anlar",h:28},{id:"sec",n:"Genel seçimler",h:28},
 {id:"cb",n:"Padişah / Cumhurbaşkanı",h:38},{id:"gov",n:"Hükümet / Başbakan",h:40},{id:"era",n:"İktisat politikası",h:34,grp:1},
 {id:"fin",n:"Maliye Bakanı",h:34},{id:"ikt",n:"İktisat Vekili (1923–49)",h:34},{id:"mb",n:"Merkez Bankası",h:34},{id:"pl",n:"Planlar",h:28},{id:"ev",n:"Ekonomi olayları",h:28}];
-// satır görünürlüğü ve satır yüksekliği (kullanıcı ayarı, tarayıcıda saklanır)
+// satır görünürlüğü (kullanıcı ayarı, tarayıcıda saklanır)
 const LSget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
-let HID=new Set(LSget("tl.hid",[])), LM=LSget("tl.lm",{});
-const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]));localStorage.setItem("tl.lm",JSON.stringify(LM))}catch{}};
+let HID=new Set(LSget("tl.hid",[])); try{localStorage.removeItem("tl.lm")}catch{}
+const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]))}catch{}};
 const VIS=()=>LANES.filter(L=>L.id==="ax"||!HID.has(L.id));
 const LANEOF={gov:"gov",ot:"gov",fin:"fin",ikt:"ikt",mb:"mb",cb:"cb",sul:"cb",sys:"sys",kr:"kr",sec:"sec",era:"era",pl:"pl",ev:"ev",eo:"ev"};
 function bar(ya,yb,top,h,col,txt,key,title,opt={}){
@@ -248,7 +248,7 @@ const EVO=ERAS.filter(e=>e.s<"1923-01-01").flatMap(e=>(e.events||[]).map(v=>{con
 function render(){
   BARS=[]; tl.style.setProperty("--z",pxy); tl.style.width=`calc(${2*PAD}px + var(--z)*${yrs(T1).toFixed(4)}px)`;
   let html="";
-  for(const L of VIS()){CUR=LM[L.id]||1; let s="";
+  for(const L of VIS()){let s="";
     if(L.id==="ax"){const step=pxy>=40?1:pxy>=24?2:pxy>=11?5:10; for(let y=Y0;y<=2026;y++){if(y%step&&y%10)continue; s+=`<div class="tick${y%10===0?" dec":""}" style="left:${LX(yrs(Date.UTC(y,0,1)))}">${y}</div>`}}
     if(L.id==="sys"){L.h=hh(28); SYS.forEach((x,i)=>{s+=bar(Yy(x[1]),Yy(x[2]),3,L.h-6,x[3],x[0],"sys"+i,x[0],{alts:[x[0].replace(/ \(.*\)/,""),x[0].split(" ")[0]]})})}
     if(L.id==="era"){L.h=hh(34); ERAS_T.forEach((e,i)=>{s+=bar(Yy(e.s),Yy(e.e),4,L.h-8,e.c,e.range+" · "+e.view,"era"+i,e.range+" "+e.view,{alts:[e.view,e.short||e.range,e.range]})})}
@@ -264,12 +264,11 @@ function render(){
     if(L.id==="ev"){const [m,n]=stackMarkers([...EVO.map((v,i)=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"eo"+i,fdx(v[0],v[3])+" "+v[1]]),...EVg.map(v=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"ev"+EV.indexOf(v),fdx(v[0],v[3])+" "+v[1]])],hh(20),3,EVR||(innerWidth<700?4:3)); s+=m; L.h=n*hh(20)+6}
     html+=`<div class="lane${L.grp?" grp":""}${L.id==="ax"?" ax":""}" data-l="${L.id}"${L.id==="ax"?' title="Sağa sürükle: zamanı genişlet · sola sürükle: sıkıştır"':""} style="height:${L.h}px">${s}</div>`;
   }
-  CUR=1;
   SYS.slice(1).forEach(x=>{html+=`<div class="vl${x[1]==="2018-07-09"?" strong":""}" style="left:${LX(Yy(x[1]))}" title="${esc(x[0])}"></div>`});
   tl.innerHTML=html;
   const byK={}; tl.querySelectorAll(".it").forEach(el=>byK[el.dataset.k]=el);
   BARS=BARS.filter(b=>b[3]).map(([k,ya,wy,cw])=>[byK[k].firstElementChild,ya,wy,cw]);
-  lab.innerHTML=VIS().map(l=>`<div class="${l.grp?"grp":""}${l.id==="ax"?" ax":""}" data-l="${l.id}" style="height:${l.h}px">${l.n}${l.id==="ax"?"":`<span class="rz" title="Sürükle: satır yüksekliği · çift tık: varsayılan"></span>`}</div>`).join("");
+  lab.innerHTML=VIS().map(l=>`<div class="${l.grp?"grp":""}${l.id==="ax"?" ax":""}" data-l="${l.id}" style="height:${l.h}px">${l.n}</div>`).join("");
   readout();
 }
 function stick(){const sl=sc.scrollLeft; for(const [inn,ya,wy,cw] of BARS){const x=PAD+ya*pxy,w=wy*pxy; if(x<sl&&x+w>sl){inn.style.transform=`translateX(${Math.max(0,Math.min(sl-x,w-cw))}px)`;inn.dataset.m=1} else if(inn.dataset.m){inn.style.transform="";delete inn.dataset.m}}}
@@ -362,20 +361,13 @@ function syncRows(){const m=$("#rowsmenu"); if(!m)return; m.querySelectorAll("in
 function initRows(){
   // 1) satır filtresi
   const dd=$("#rowsdd"), m=$("#rowsmenu");
-  m.innerHTML=LANES.filter(L=>L.id!=="ax").map(L=>`<label><input type="checkbox" data-l="${L.id}"> ${esc(L.n)}</label>`).join("")+`<div class="rowsbtns"><button type="button" data-a="all">Hepsini göster</button><button type="button" data-a="h">Yükseklikleri sıfırla</button></div>`;
+  m.innerHTML=LANES.filter(L=>L.id!=="ax").map(L=>`<label><input type="checkbox" data-l="${L.id}"> ${esc(L.n)}</label>`).join("")+`<div class="rowsbtns"><button type="button" data-a="all">Hepsini göster</button></div>`;
   syncRows();
   m.addEventListener("change",e=>{const c=e.target.closest("input[data-l]"); if(!c)return; c.checked?HID.delete(c.dataset.l):HID.add(c.dataset.l); saveTL(); syncRows(); relayTL(fit)});
-  m.addEventListener("click",e=>{const b=e.target.closest("button[data-a]"); if(!b)return; if(b.dataset.a==="all")HID.clear(); else LM={}; saveTL(); syncRows(); relayTL(fit)});
+  m.addEventListener("click",e=>{const b=e.target.closest("button[data-a]"); if(!b)return; HID.clear(); saveTL(); syncRows(); relayTL(fit)});
   document.addEventListener("pointerdown",e=>{if(dd.open&&!dd.contains(e.target))dd.open=false});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&dd.open){dd.open=false;dd.querySelector("summary").focus()}});
-  // 2) Excel gibi satır yüksekliği: etiketin alt kenarını sürükle, çift tıkla sıfırla
-  let rz=null, rzRaf=0;
-  lab.addEventListener("pointerdown",e=>{const h=e.target.closest(".rz"); if(!h)return; e.preventDefault(); const id=h.parentElement.dataset.l; rz={id,y:e.clientY,m0:LM[id]||1,h0:h.parentElement.offsetHeight}; document.body.classList.add("rzing")});
-  addEventListener("pointermove",e=>{if(!rz)return; const m=Math.max(.5,Math.min(3,rz.m0*(rz.h0+e.clientY-rz.y)/rz.h0)); if(Math.abs(m-(LM[rz.id]||1))<.02)return; LM[rz.id]=+m.toFixed(2); if(!rzRaf)rzRaf=requestAnimationFrame(()=>{rzRaf=0; relayTL(render)})});
-  const rzEnd=()=>{if(!rz)return; rz=null; document.body.classList.remove("rzing"); for(const k in LM)if(Math.abs(LM[k]-1)<.03)delete LM[k]; saveTL()};
-  addEventListener("pointerup",rzEnd); addEventListener("pointercancel",rzEnd);
-  lab.addEventListener("dblclick",e=>{const h=e.target.closest(".rz"); if(!h)return; delete LM[h.parentElement.dataset.l]; saveTL(); relayTL(fit)});
-  // 3) TradingView gibi zaman ekseni: Yıl satırında sağa sürükle genişlet, sola sürükle sıkıştır
+  // 2) TradingView gibi zaman ekseni: Yıl satırında sağa sürükle genişlet, sola sürükle sıkıştır
   let az=null;
   sc.addEventListener("pointerdown",e=>{if(!e.target.closest(".lane.ax"))return; const ax=e.clientX-sc.getBoundingClientRect().left; az={x:e.clientX,p0:pxy,tt:(sc.scrollLeft+ax-PAD)/pxy,ax}; e.stopPropagation(); sc.setPointerCapture(e.pointerId); dragMoved=true},true);
   sc.addEventListener("pointermove",e=>{if(az)zoomAt(az.p0*Math.exp((e.clientX-az.x)*.008),az.tt,az.ax)});
@@ -427,7 +419,7 @@ function initGantt(){
   let rsT=0; addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeNow();const mid=(sc.scrollLeft+sc.clientWidth/2-PAD)/pxy;fit();sc.scrollLeft=PAD+mid*pxy-sc.clientWidth/2;readout()},150)});
   addEventListener("keydown",e=>{if($("#v-cizelge").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; if(e.key==="ArrowRight")sc.scrollBy({left:sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="ArrowLeft")sc.scrollBy({left:-sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="+"||e.key==="=")zoomTo(pxy*1.5,sc.clientWidth/2); if(e.key==="-")zoomTo(pxy/1.5,sc.clientWidth/2)});
   // yardım
-  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın; satır etiketinin alt kenarını sürükleyerek yüksekliğini değiştirin (çift tık: varsayılan). Bu ayarlar tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
+  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın; bu seçim tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
     <div class="leg">${ERAS_T.map(e=>`<div><span class="sw" style="background:${e.c}"></span><span><b>${esc(e.range)}</b> ${esc(e.view)}</span></div>`).join("")}${Object.entries(KC).map(([k,c])=>`<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span><span>${KN[k]}</span></div>`).join("")}<div><span class="sw" style="background:${EVC};transform:rotate(45deg)"></span><span>Ekonomi olayı (kırmızı: kriz)</span></div><div><span class="sw" style="background:#a33"></span><span>Sanayi planı (1930'lar)</span></div><div><span class="sw" style="background:#6c3fb0"></span><span>Kalkınma planı (1963'ten)</span></div></div>`;
   initRows();
   sizeNow(); fit(); sc.scrollLeft=Math.max(0,X("1923-10-29")-sc.clientWidth/2); readout();

@@ -438,7 +438,7 @@ table.mini th{position:static}
 #rqsets{margin:0 0 4px}
 #rql.quiz .rq:not(.show) .rqx,#rql.quiz .rq:not(.show) .trn{display:none}
 
-/* çizelge: satır filtresi, satır yüksekliği, zaman ekseni */
+/* çizelge: satır filtresi, zaman ekseni */
 .rowsdd{position:relative}
 .rowsdd>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--raise);cursor:pointer;user-select:none}
 .rowsdd>summary::-webkit-details-marker{display:none}
@@ -451,12 +451,9 @@ table.mini th{position:static}
 .rowsmenu input{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#d68b1e}
 .rowsbtns{display:flex;gap:6px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .rowsbtns button{flex:1;font-size:12.5px;min-height:32px;padding:0 8px}
-@media (max-width:767.98px){.rowsmenu{left:0;right:auto;max-width:calc(100vw - 40px)}}
-.lab div{position:relative}
-.lab .rz{position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:2;touch-action:none}
-.lab .rz:hover,.rzing .lab .rz{background:linear-gradient(transparent 3px,#d68b1e 3px 5px,transparent 5px)}
-.rzing,.rzing *{cursor:row-resize!important;user-select:none}
-.lane.ax{cursor:ew-resize;touch-action:none}
+.bar{position:relative}
+@media (max-width:767.98px){.rowsdd{position:static}.rowsmenu{left:0;right:0;min-width:0;max-height:min(70dvh,560px);overflow:auto}}
+.lane.ax{cursor:ew-resize;touch-action:pan-y}
 .lab div.ax{cursor:default}
 
 .grab{display:none}
