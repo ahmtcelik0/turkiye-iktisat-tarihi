@@ -1,6 +1,6 @@
 "use strict";
 {
-const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],WIKI={},PWIKI={},OTT=[]}=window.D;
+const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],RQSETS=[],IV=[],WIKI={},PWIKI={},OTT=[]}=window.D;
 const SULC="#8c3b3b";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
@@ -25,6 +25,7 @@ const pchipFull=k=>`<span class="chip">${plogo(k)}<span><b>${esc(P[k].n)}</b> ·
 const chipP=k=>`<span class="chip"><span class="sw" style="background:${P[k].c}"></span>${esc(P[k].n)}</span>`;
 const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
 const finTitle=s=>s<"1945-01-01"?"Maliye Vekili":s<"1983-12-13"?"Maliye Bakanı":s<"1993-06-25"?"Maliye ve Gümrük Bakanı":s<"2018-07-10"?"Maliye Bakanı":"Hazine ve Maliye Bakanı";
+const ivTitle=s=>s<"1945-01-01"?"İktisat Vekili":"İktisat Bakanı";
 const mbTitle=s=>s<"1970-01-14"?"TCMB Genel Müdürü":"TCMB Başkanı";
 const polOf=no=>(POLR.find(r=>no>=r[0]&&no<=r[1])||[0,0,"–"])[2];
 const isCBS=g=>g[0]>=66;
@@ -56,10 +57,12 @@ C.forEach((c,i)=>addRole(c[0],{cat:"cb",t:c[0].includes("vekâleten")?"Cumhurba�
 }
 function cur2(r){return r.nosRef.nos}
 F.forEach((f,i)=>addRole(f[0],{cat:"fin",t:finTitle(f[1]),s:f[1],e:f[2],p:f[3],key:"fin"+i}));
+IV.forEach((f,i)=>addRole(f[0],{cat:"ikt",t:ivTitle(f[1]),s:f[1],e:f[2],p:f[3],key:"ikt"+i}));
 MB.forEach((m,i)=>addRole(m[0],{cat:"mb",t:mbTitle(m[1]),s:m[1],e:m[2],key:"mb"+i}));
 SUL.forEach((x,i)=>addRole(x[0],{cat:"sul",t:"Padişah",s:x[1],e:x[2],key:"sul"+i}));
 const PL_=Object.values(PEOPLE).map(p=>{p.roles.sort((a,b)=>a.s<b.s?-1:1);p.first=p.roles[0].s;p.col=p.cats.has("sul")?SULC:(P[p.roles.find(r=>r.p)?.p]||{c:MBC}).c;return p}).sort((a,b)=>a.first<b.first?-1:1);
-const CATN={sul:"Padişahlar",cb:"Cumhurbaşkanları",pm:"Başbakanlar",fin:"Maliye bakanları",mb:"Merkez Bankası"};
+const CATN={sul:"Padişahlar",cb:"Cumhurbaşkanları",pm:"Başbakanlar",fin:"Maliye bakanları",ikt:"İktisat vekilleri",mb:"Merkez Bankası"};
+const CAT1={sul:"Padişah",cb:"Cumhurbaşkanı",pm:"Başbakan",fin:"Maliye bakanı",ikt:"İktisat vekili",mb:"Merkez Bankası"};
 
 /* ================= yönlendirme ================= */
 const views=$$(".view");
@@ -72,7 +75,7 @@ function route(){
   $$(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===h)||a.dataset.v===h&&a.setAttribute("aria-current","page"));
   $$(".tabs a").forEach(a=>{if(a.dataset.v===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(h==="cizelge"&&!ganttReady){ganttReady=true;initGantt()}
-  if(h==="cizelge"&&ganttReady) requestAnimationFrame(()=>{sizeNow();readout()});
+  if(h==="cizelge"&&ganttReady) requestAnimationFrame(()=>{sizeNow();fit();readout()});
   if(target){const el=document.getElementById(target); if(el) requestAnimationFrame(()=>el.scrollIntoView({block:"start"}))}
   else if(!route.first) window.scrollTo(0,0);
   route.first=false;
@@ -125,7 +128,9 @@ function eraPeople(e){
 const paras=t=>{const ss=String(t||"").split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“(])/);const out=[];for(let i=0;i<ss.length;i+=3)out.push(ss.slice(i,i+3).join(" "));return out.map(x=>`<p class="summary">${esc(x)}</p>`).join("")};
 const tagHtml=t=>({darbe:'<span class="tag darbe">darbe</span>',girisim:'<span class="tag girisim">girişim</span>',muhtira:'<span class="tag muhtira">muhtıra</span>',anayasa:'<span class="tag anayasa">anayasa</span>',kriz:'<span class="tag kriz">kriz</span>'}[t]||"");
 const rqOf=e=>RQ.filter(q=>q.era===e.id);
-const rqHtml=q=>`<div class="rq" lang="en"><p class="rqq"><span class="rqn">Q${q.n}</span>${esc(q.q)}</p><p class="rqa"><b>Short answer.</b> ${esc(q.quick)}</p>${q.keywords?.length?`<p class="kw">${q.keywords.slice(0,8).map(k=>`<span>${esc(k)}</span>`).join("")}${q.keywords.length>8?`<span class="more">+${q.keywords.length-8}</span>`:""}</p>`:""}<details class="rqf"><summary>Tam cevap ve Türkçe not</summary><ul>${(q.points||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${q.tr?`<p class="trn" lang="tr"><b>Türkçe:</b> ${esc(q.tr)}</p>`:""}${q.check?`<p class="note">Slide / book check: ${esc(q.check)}</p>`:""}</details></div>`;
+const safeH=h=>esc(String(h||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")).replace(/&lt;(\/?)(u|b|i)&gt;/g,"<$1$2>");
+const examHtml=ex=>{let o="",lst="";for(const [l,h] of ex||[]){const t=l===1?"ul":"";if(t!==lst){if(lst)o+=`</${lst}>`;if(t)o+=`<${t}>`;lst=t} o+=l===1?`<li>${safeH(h)}</li>`:`<p${l===2?' class="num"':""}>${safeH(h)}</p>`} if(lst)o+=`</${lst}>`; return o};
+const rqHtml=(q,tag)=>`<div class="rq" lang="en"><p class="rqq"><span class="rqn">Q${q.n}</span>${tag?`<span class="rqset">Midterm ${q.set}</span>`:""}${esc(q.q)}</p><div class="rqx"><div class="rqlab">Exam answer <span lang="tr">· altı çizili ifadeler cevapta mutlaka geçmeli</span></div>${examHtml(q.exam)}${q.marks?`<p class="marks"><b>Full marks if you have:</b> ${safeH(q.marks)}</p>`:""}</div>${q.tr?`<div class="trn" lang="tr"><b>Türkçe açıklama</b><p>${esc(q.tr)}</p></div>`:""}<details class="rqf"><summary lang="tr">Kısa cevap, anahtar kelimeler${q.check?" ve slayt/kitap notu":""}</summary>${q.quick?`<p class="rqa"><b>Short answer (5 lines).</b> ${esc(q.quick)}</p>`:""}${q.keywords?.length?`<p class="kw">${q.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</p>`:""}${q.check?`<p class="note">Slide / book check: ${esc(q.check)}</p>`:""}</details></div>`;
 function renderEras(){
   $("#eranav").innerHTML=ERAS.map(e=>`<a href="#era-${e.id}" data-id="${e.id}"><span class="dot" style="background:${e.c}"></span>${esc(e.range)}<span class="nm">${esc(e.short||e.title)}</span></a>`).join("");
   const intro=INTRO?`<article class="era intro" id="era-intro" style="--c:#cfc9bd" aria-labelledby="h-intro"><h2 id="h-intro" style="margin-top:0">${esc(INTRO.title)}</h2><p class="srcs"><span>Ders: ${esc(INTRO.week)}</span></p>${paras(String(INTRO.summary).split(/(?<=\.)\s+/).slice(0,3).join(" "))}
@@ -146,11 +151,11 @@ function renderEras(){
       <p class="srcs">${e.week?`<span>Ders: ${esc(e.week)}</span>`:""}${e.boratav?`<span>Boratav: “${esc(e.boratav)}”</span>`:""}${e.kazgan?`<span>Kazgan: “${esc(e.kazgan)}”</span>`:""}${e.readings?.length?`<span>Okuma: ${e.readings.map(esc).join(", ")}</span>`:""}</p>
       ${evs.length?`<details><summary>Önemli olaylar <span class="cnt">${evs.length}</span></summary><div class="dbody"><ul class="evl">${evs.map(v=>`<li><span class="dt">${esc(fdx(v.d,v.f))}</span><span class="tt">${esc(v.t)}${tagHtml(v.tag)}</span>${v.x&&!v.d2?`<span class="ds">${esc(v.x)}</span>`:""}</li>`).join("")}</ul></div></details>`:""}
       ${e.numbers?.length?`<details><summary>Kilit sayılar <span class="cnt">${e.numbers.length}</span></summary><div class="dbody"><div class="nums">${e.numbers.map(n=>`<div><div class="l">${esc(n.l)}</div><div class="v">${esc(n.v)}</div>${n.y||n.s?`<div class="s">${esc([n.y,n.s].filter(Boolean).join(" · "))}</div>`:""}</div>`).join("")}</div></div></details>`:""}
-      ${rqOf(e).length?`<details class="rqd"><summary>Lecturer's questions <span class="cnt">${rqOf(e).length}</span></summary><div class="dbody">${rqOf(e).map(rqHtml).join("")}</div></details>`:""}
+      ${rqOf(e).length?`<details class="rqd"><summary>Lecturer's questions <span class="cnt">${rqOf(e).length}</span></summary><div class="dbody">${rqOf(e).map(q=>rqHtml(q,true)).join("")}</div></details>`:""}
       ${e.exam?.length?`<details><summary>Sınavda dikkat <span class="cnt">${e.exam.length}</span></summary><div class="dbody"><ul class="exam">${e.exam.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`:""}
       ${e.terms?.length?`<details><summary>Kavramlar <span class="cnt">${e.terms.length}</span></summary><div class="dbody"><dl class="terms">${e.terms.map(t=>`<dt>${esc(t.t)}${t.en?` <span class="en">${esc(t.en)}</span>`:""}</dt><dd>${esc(t.d)}</dd>`).join("")}</dl></div></details>`:""}
       ${gs.length?`<details><summary>Hükümetler <span class="cnt">${gs.length}</span></summary><div class="dbody"><ul class="govs">${gs.map(g=>`<li><span class="no">${g[0]}</span><span class="sw" style="background:${P[g[4][0]].c}"></span><span><b>${isCBS(g)?"CB "+esc(g[1])+" kabinesi":esc(g[1])}</b> (${g[2].slice(0,4)}–${g[3]===TODAY?"":g[3].slice(0,4)}) · ${g[4].map(k=>esc(P[k].n)).join("–")}<br><span class="note">${esc(polOf(g[0]))}</span></span></li>`).join("")}</ul></div></details>`:""}
-      <div class="jump"><button data-gantt="${e.id}">Çizelgede aç</button><button data-quiz="${e.id}">Bu dönemden soru sor</button></div>
+      <div class="jump"><button data-gantt="${e.id}">Çizelgede aç</button>${rqOf(e).length?`<button data-rqera="${e.id}">Hocanın sorularına git</button>`:""}</div>
     </article>`;
   }).join("");
   // aktif dönem vurgusu
@@ -174,22 +179,22 @@ function personHtml(name){
   if(!p){const hit=ERAS.flatMap(e=>(e.people||[]).map(x=>[x,e])).find(([x])=>x[0]===name);
     return `<div class="ph-head">${avatar(name,"#555","l")}<div><h3 id="pdt">${esc(name)}</h3><div class="s">${hit?esc(hit[0][1]):""}</div></div></div>${hit&&hit[0][2]?`<p class="summary">${esc(hit[0][2])}</p>`:""}${hit?`<div class="jump"><button data-goera="${hit[1].id}">${esc(hit[1].range)} dönemine git</button></div>`:""}${wlink(WIKI[name])}`}
  
-  const roles=p.roles.map(r=>{const gs=r.cat==="fin"||r.cat==="mb"?G.filter(g=>overl(g[2],g[3],r.s,r.e)):[];
+  const roles=p.roles.map(r=>{const gs=r.cat==="fin"||r.cat==="ikt"||r.cat==="mb"?G.filter(g=>overl(g[2],g[3],r.s,r.e)):[];
     return `<li><div class="rt">${esc(r.t)}${r.p?` <span class="chip rp">${plogo(r.p)}<span>${esc(P[r.p].n)}</span></span>`:""}</div><div class="rd">${fd(r.s)} – ${fdEnd(r.e)} · ${dur(r.s,r.e)} · ${esc(eraOf(r.s).range)} dönemi</div>${r.note?`<div class="rn">${esc(r.note)}</div>`:""}${gs.length?`<div class="rd">Hükümet: ${gs.map(g=>g[0]+". "+(isCBS(g)?"CB kabinesi":esc(g[1].split(" ").pop()))).join(", ")}</div>`:""}<button class="tlbtn" data-showkey="${r.key}">Çizelgede aç</button></li>`}).join("");
   const eras=[...new Set(p.roles.map(r=>eraOf(r.s)))];
-  return `<div class="ph-head">${avatar(name,p.col,"l")}<div><h3 id="pdt">${esc(name)}</h3><div class="s">${[...p.cats].map(c=>CATN[c].replace(/lar$|ler$/,"").replace("Cumhurbaşkan","Cumhurbaşkanı").replace("Başbakan","Başbakan")).join(" · ")}</div></div></div>
+  return `<div class="ph-head">${avatar(name,p.col,"l")}<div><h3 id="pdt">${esc(name)}</h3><div class="s">${[...p.cats].map(c=>CAT1[c]).join(" · ")}</div></div></div>
     <ul class="roles">${roles}</ul>
     <div class="jump">${eras.map(e=>`<button data-goera="${e.id}">${esc(e.range)} dönemine git</button>`).join("")}</div>
     ${wlink(WIKI[name])}`;
 }
 function showPerson(name){pdb.innerHTML=personHtml(name);openDialog(pd)}
 document.addEventListener("click",ev=>{
-  const b=ev.target.closest("[data-person],[data-goera],[data-gantt],[data-quiz],[data-showkey]"); if(!b) return;
+  const b=ev.target.closest("[data-person],[data-goera],[data-gantt],[data-rqera],[data-showkey]"); if(!b) return;
   if(b.dataset.showkey){const k=b.dataset.showkey; pd.close(); goView("cizelge",()=>show(k,true)); return}
   if(b.dataset.person) showPerson(b.dataset.person);
   else if(b.dataset.goera){pd.close();$("#search").close();location.hash="era-"+b.dataset.goera}
   else if(b.dataset.gantt){const e=ERAS.find(x=>x.id===b.dataset.gantt);goView("cizelge",()=>{go(Math.max(0,X(e.s)-sc.clientWidth/2+40));show("era"+ERAS_T.indexOf(e),false)})}
-  else if(b.dataset.quiz){goView("calis",()=>{selectStudy("quiz");$("#qera").value=b.dataset.quiz;newQ()})}
+  else if(b.dataset.rqera){const e=ERAS.find(x=>x.id===b.dataset.rqera), q=rqOf(e)[0]; goView("calis",()=>{rqSet=q.set; renderRQ(); $("#rqe-"+e.id)?.scrollIntoView({block:"start"})})}
 });
 
 /* ================= ÇİZELGE (eski çizelgenin uyarlaması) ================= */
@@ -201,10 +206,17 @@ const X=s=>PAD+yrs(ms(s))*pxy;
 const Yy=s=>yrs(Math.max(T0,ms(s)));
 const LX=y=>`calc(${PAD}px + var(--z)*${y.toFixed(4)}px)`;
 let sc,tl,lab,cl,det,BARS=[],selKey=null,dragMoved=false;
+let FS=1,KRR=0,EVR=0,CUR=1; const hh=n=>Math.round(n*FS*CUR); // FS: ekrana sığdırma ölçeği, CUR: satırın kullanıcı çarpanı
 const LANES=[
 {id:"ax",n:"Yıl",h:24},{id:"sys",n:"Yönetim sistemi",h:28},{id:"kr",n:"Kritik anlar",h:28},{id:"sec",n:"Genel seçimler",h:28},
 {id:"cb",n:"Padişah / Cumhurbaşkanı",h:38},{id:"gov",n:"Hükümet / Başbakan",h:40},{id:"era",n:"İktisat politikası",h:34,grp:1},
-{id:"fin",n:"Maliye Bakanı",h:34},{id:"mb",n:"Merkez Bankası",h:34},{id:"pl",n:"Planlar",h:28},{id:"ev",n:"Ekonomi olayları",h:28}];
+{id:"fin",n:"Maliye Bakanı",h:34},{id:"ikt",n:"İktisat Vekili (1923–49)",h:34},{id:"mb",n:"Merkez Bankası",h:34},{id:"pl",n:"Planlar",h:28},{id:"ev",n:"Ekonomi olayları",h:28}];
+// satır görünürlüğü ve satır yüksekliği (kullanıcı ayarı, tarayıcıda saklanır)
+const LSget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+let HID=new Set(LSget("tl.hid",[])), LM=LSget("tl.lm",{});
+const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]));localStorage.setItem("tl.lm",JSON.stringify(LM))}catch{}};
+const VIS=()=>LANES.filter(L=>L.id==="ax"||!HID.has(L.id));
+const LANEOF={gov:"gov",ot:"gov",fin:"fin",ikt:"ikt",mb:"mb",cb:"cb",sul:"cb",sys:"sys",kr:"kr",sec:"sec",era:"era",pl:"pl",ev:"ev",eo:"ev"};
 function bar(ya,yb,top,h,col,txt,key,title,opt={}){
   const wy=Math.max(0,yb-ya), w=Math.max(3,wy*pxy), d=opt.person?h-6:0, ps=opt.parties||[];
   const aw=opt.person?d+5:0, lw=ps.length*24;
@@ -236,26 +248,28 @@ const EVO=ERAS.filter(e=>e.s<"1923-01-01").flatMap(e=>(e.events||[]).map(v=>{con
 function render(){
   BARS=[]; tl.style.setProperty("--z",pxy); tl.style.width=`calc(${2*PAD}px + var(--z)*${yrs(T1).toFixed(4)}px)`;
   let html="";
-  for(const L of LANES){let s="";
+  for(const L of VIS()){CUR=LM[L.id]||1; let s="";
     if(L.id==="ax"){const step=pxy>=40?1:pxy>=24?2:pxy>=11?5:10; for(let y=Y0;y<=2026;y++){if(y%step&&y%10)continue; s+=`<div class="tick${y%10===0?" dec":""}" style="left:${LX(yrs(Date.UTC(y,0,1)))}">${y}</div>`}}
-    if(L.id==="sys") SYS.forEach((x,i)=>{s+=bar(Yy(x[1]),Yy(x[2]),4,L.h-8,x[3],x[0],"sys"+i,x[0],{alts:[x[0].replace(/ \(.*\)/,""),x[0].split(" ")[0]]})});
-    if(L.id==="era") ERAS_T.forEach((e,i)=>{s+=bar(Yy(e.s),Yy(e.e),4,L.h-8,e.c,e.range+" · "+e.view,"era"+i,e.range+" "+e.view,{alts:[e.view,e.short||e.range,e.range]})});
-    if(L.id==="kr"){const [m,n]=stackMarkers(Kg.map(k=>[Yy(k[0]),k[1],KC[k[2]],"kr"+K.indexOf(k),fd(k[0])+" "+k[1]]),20,3,innerWidth<700?3:2); s+=m; L.h=n*20+6}
-    if(L.id==="sec"){const [m,n]=stackMarkers(SEC.map((e,i)=>[Yy(e[0]),(e[3]?"CB seçimi ":"")+e[0].slice(0,4)+" · "+(e[3]?(e[4]||"Erdoğan"):P[e[1]].n),P[e[1]].c,"sec"+i,fd(e[0])+" seçimi"]),20,3,1); s+=m; L.h=n*20+6}
-    if(L.id==="cb"){SUL.forEach((x,i)=>{if(x[2]>"1838")s+=bar(Yy(x[1]),Yy(x[2]),4,L.h-8,SULC,x[0],"sul"+i,"Padişah "+x[0],{person:x[0],alts:[x[0].split(" ").slice(-1)[0]]})}); C.forEach((c,i)=>{s+=bar(Yy(c[1]),Yy(c[2]),4,L.h-8,P[c[3]].c,c[0],"cb"+i,c[0],{person:c[0],parties:[c[3]],alts:[baseName(c[0]),baseName(c[0]).split(" ").pop()]})})}
+    if(L.id==="sys"){L.h=hh(28); SYS.forEach((x,i)=>{s+=bar(Yy(x[1]),Yy(x[2]),3,L.h-6,x[3],x[0],"sys"+i,x[0],{alts:[x[0].replace(/ \(.*\)/,""),x[0].split(" ")[0]]})})}
+    if(L.id==="era"){L.h=hh(34); ERAS_T.forEach((e,i)=>{s+=bar(Yy(e.s),Yy(e.e),4,L.h-8,e.c,e.range+" · "+e.view,"era"+i,e.range+" "+e.view,{alts:[e.view,e.short||e.range,e.range]})})}
+    if(L.id==="kr"){const [m,n]=stackMarkers(Kg.map(k=>[Yy(k[0]),k[1],KC[k[2]],"kr"+K.indexOf(k),fd(k[0])+" "+k[1]]),hh(20),3,KRR||(innerWidth<700?3:2)); s+=m; L.h=n*hh(20)+6}
+    if(L.id==="sec"){const [m,n]=stackMarkers(SEC.map((e,i)=>[Yy(e[0]),(e[3]?"CB seçimi ":"")+e[0].slice(0,4)+" · "+(e[3]?(e[4]||"Erdoğan"):P[e[1]].n),P[e[1]].c,"sec"+i,fd(e[0])+" seçimi"]),hh(20),3,1); s+=m; L.h=n*hh(20)+6}
+    if(L.id==="cb"){L.h=hh(38); SUL.forEach((x,i)=>{if(x[2]>"1838")s+=bar(Yy(x[1]),Yy(x[2]),4,L.h-8,SULC,x[0],"sul"+i,"Padişah "+x[0],{person:x[0],alts:[x[0].split(" ").slice(-1)[0]]})}); C.forEach((c,i)=>{s+=bar(Yy(c[1]),Yy(c[2]),4,L.h-8,P[c[3]].c,c[0],"cb"+i,c[0],{person:c[0],parties:[c[3]],alts:[baseName(c[0]),baseName(c[0]).split(" ").pop()]})})}
     if(L.id==="gov"){OTT.forEach((x,i)=>{s+=bar(Yy(x[1]),Yy(x[2]),4,30,P.ITC.c,x[0],"ot"+i,x[0],{parties:["ITC"],hatch:!!x[3],alts:[x[3]?"İTC etkili":"İTC iktidarı","İTC"]})}); const GG=G.filter(g=>!isCBS(g)), R=rows(GG,2,3); GG.forEach((g,j)=>{const i=G.indexOf(g), col=P[g[4][0]].c;
-      s+=bar(Yy(g[2]),Yy(g[3]),4+R[j]*34,30,col,g[0]+" · "+g[1],"gov"+i,g[0]+". Hükümet, "+g[1],{person:g[1],parties:g[4],alts:[g[0]+" · "+g[1].split(" ").pop(),String(g[0])]})}); L.h=(Math.max(...R)+1)*34+6}
-    if(L.id==="fin"){const R=rows(F,1,2); F.forEach((f,i)=>{s+=bar(Yy(f[1]),Yy(f[2]),4+R[i]*28,24,P[f[3]].c,f[0],"fin"+i,finTitle(f[1])+" "+f[0],{person:f[0]})}); L.h=(Math.max(...R)+1)*28+6}
-    if(L.id==="mb") MB.forEach((m,i)=>{s+=bar(Yy(m[1]),Yy(m[2]),4,L.h-8,MBC,m[0],"mb"+i,mbTitle(m[1])+" "+m[0],{person:m[0]})});
-    if(L.id==="pl"){const R=rows(PL,1,2); PL.forEach((p,i)=>{const san=p[0].includes("Sanayi"); s+=bar(Yy(p[1]),Yy(p[2]),3+R[i]*22,19,san?"#a33":"#6c3fb0",p[0].replace("Beş Yıllık ","").replace(" Planı",""),"pl"+i,p[0])}); L.h=(Math.max(...R)+1)*22+6}
-    if(L.id==="ev"){const [m,n]=stackMarkers([...EVO.map((v,i)=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"eo"+i,fdx(v[0],v[3])+" "+v[1]]),...EVg.map(v=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"ev"+EV.indexOf(v),fdx(v[0],v[3])+" "+v[1]])],20,3,innerWidth<700?4:3); s+=m; L.h=n*20+6}
-    html+=`<div class="lane${L.grp?" grp":""}" style="height:${L.h}px">${s}</div>`;
+      s+=bar(Yy(g[2]),Yy(g[3]),4+R[j]*hh(34),hh(30),col,g[0]+" · "+g[1],"gov"+i,g[0]+". Hükümet, "+g[1],{person:g[1],parties:g[4],alts:[g[0]+" · "+g[1].split(" ").pop(),String(g[0])]})}); L.h=(Math.max(...R)+1)*hh(34)+6}
+    if(L.id==="fin"){const R=rows(F,1,2); F.forEach((f,i)=>{s+=bar(Yy(f[1]),Yy(f[2]),3+R[i]*hh(28),hh(24),P[f[3]].c,f[0],"fin"+i,finTitle(f[1])+" "+f[0],{person:f[0]})}); L.h=(Math.max(...R)+1)*hh(28)+6}
+    if(L.id==="ikt"){IV.forEach((f,i)=>{s+=bar(Yy(f[1]),Yy(f[2]),3,hh(24),P[f[3]].c,f[0],"ikt"+i,ivTitle(f[1])+" "+f[0],{person:f[0]})}); L.h=hh(28)+6}
+    if(L.id==="mb"){L.h=hh(34); MB.forEach((m,i)=>{s+=bar(Yy(m[1]),Yy(m[2]),4,L.h-8,MBC,m[0],"mb"+i,mbTitle(m[1])+" "+m[0],{person:m[0]})})}
+    if(L.id==="pl"){const R=rows(PL,1,2); PL.forEach((p,i)=>{const san=p[0].includes("Sanayi"); s+=bar(Yy(p[1]),Yy(p[2]),3+R[i]*hh(22),hh(19),san?"#a33":"#6c3fb0",p[0].replace("Beş Yıllık ","").replace(" Planı",""),"pl"+i,p[0])}); L.h=(Math.max(...R)+1)*hh(22)+6}
+    if(L.id==="ev"){const [m,n]=stackMarkers([...EVO.map((v,i)=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"eo"+i,fdx(v[0],v[3])+" "+v[1]]),...EVg.map(v=>[Yy(v[0]),v[1],v[4]==="kriz"?"#ef5350":EVC,"ev"+EV.indexOf(v),fdx(v[0],v[3])+" "+v[1]])],hh(20),3,EVR||(innerWidth<700?4:3)); s+=m; L.h=n*hh(20)+6}
+    html+=`<div class="lane${L.grp?" grp":""}${L.id==="ax"?" ax":""}" data-l="${L.id}"${L.id==="ax"?' title="Sağa sürükle: zamanı genişlet · sola sürükle: sıkıştır"':""} style="height:${L.h}px">${s}</div>`;
   }
+  CUR=1;
   SYS.slice(1).forEach(x=>{html+=`<div class="vl${x[1]==="2018-07-09"?" strong":""}" style="left:${LX(Yy(x[1]))}" title="${esc(x[0])}"></div>`});
   tl.innerHTML=html;
   const byK={}; tl.querySelectorAll(".it").forEach(el=>byK[el.dataset.k]=el);
   BARS=BARS.filter(b=>b[3]).map(([k,ya,wy,cw])=>[byK[k].firstElementChild,ya,wy,cw]);
-  lab.innerHTML=LANES.map(l=>`<div class="${l.grp?"grp":""}" style="height:${l.h}px">${l.n}</div>`).join("");
+  lab.innerHTML=VIS().map(l=>`<div class="${l.grp?"grp":""}${l.id==="ax"?" ax":""}" data-l="${l.id}" style="height:${l.h}px">${l.n}${l.id==="ax"?"":`<span class="rz" title="Sürükle: satır yüksekliği · çift tık: varsayılan"></span>`}</div>`).join("");
   readout();
 }
 function stick(){const sl=sc.scrollLeft; for(const [inn,ya,wy,cw] of BARS){const x=PAD+ya*pxy,w=wy*pxy; if(x<sl&&x+w>sl){inn.style.transform=`translateX(${Math.max(0,Math.min(sl-x,w-cw))}px)`;inn.dataset.m=1} else if(inn.dataset.m){inn.style.transform="";delete inn.dataset.m}}}
@@ -266,20 +280,31 @@ function fillNow(d){
   const ot=at(OTT,1,2,d); setc("n2",g?g[0]+". Hükümet ("+g[4].map(k=>P[k].n).join("–")+")":ot?ot[0]:"–");
   setc("n7",g?g[1]:"–");
   $("#n3k").textContent=f?finTitle(f[1]):"Maliye Bakanı"; setc("n3",f?f[0]:d<"1923-10-30"?"–":"Vekâleten");
+  const iv=at(IV,1,2,d); $("#n8k").textContent=iv?ivTitle(iv[1]):"İktisat Vekili"; setc("n8",iv?iv[0]:d<"1923-10-30"||d>="1949-01-16"?"–":d>="1932-09-08"&&d<"1932-11-10"?"Değişim (Özkan → Bayar)":d>="1924-01-02"&&d<"1928-01-21"?"Ticaret Vekâletine bağlı":"–");
   setc("n5",mb?mb[0]:(d<"1931-06-09"?"Henüz kurulmadı":"Vekâleten")); setc("n4",sy?sy[0]:"–");
   setc("n6",g0?polOf(g0[0]):e.view);
 }
-function sizeNow(){const box=$("#now"); if(!box.offsetParent)return; box.style.height="auto"; const pts=new Set([...G.map(g=>g[2]),...F.map(f=>f[1]),...MB.map(m=>m[1]),...C.map(c=>c[1]),...SUL.map(x=>x[1]),...SYS.map(x=>x[1]),...OTT.map(x=>x[1])]);
+// Çizelgeyi kaydırmadan tek ekrana sığdır: önce işaret satırlarını azalt, sonra satır yüksekliğini küçült.
+function fit(){
+  if(!tl||!tl.offsetParent){return}
+  const tries=[[1,0,0],[1,1,2],[.92,1,2],[.86,1,2],[.8,1,2],[.8,1,1],[.74,1,1],[.68,1,1]];
+  const wide=innerWidth>=640&&innerHeight>=520;
+  const avail=innerHeight-(sc.getBoundingClientRect().top+scrollY)-10;
+  for(const [f,k,e] of (wide?tries:[tries[0]])){FS=f;KRR=k;EVR=e; render(); if(VIS().reduce((a,L)=>a+L.h+1,0)<=avail)break}
+  tl.style.setProperty("--fs",FS);
+}
+function sizeNow(){const box=$("#now"); if(!box.offsetParent)return; box.style.height="auto"; const pts=new Set([...G.map(g=>g[2]),...F.map(f=>f[1]),...MB.map(m=>m[1]),...IV.map(m=>m[1]),...C.map(c=>c[1]),...SUL.map(x=>x[1]),...SYS.map(x=>x[1]),...OTT.map(x=>x[1])]);
   let mx=0; for(const d of pts){if(d>TODAY||d<"1838-01-01")continue; fillNow(d); mx=Math.max(mx,box.offsetHeight)} box.style.height=mx+"px"}
 function readout(){if(!sc)return; stick(); ovUpdate(); const r=sc.getBoundingClientRect(), wr=sc.parentElement.getBoundingClientRect(); cl.style.left=(r.left-wr.left+r.width/2)+"px";
   let t=T0+((sc.scrollLeft+r.width/2-PAD)/pxy)*31556952000; t=Math.max(T0,Math.min(t,ms(TODAY)-864e5)); fillNow(new Date(t).toISOString().slice(0,10))}
-let ov,ovw; const TOT=yrs(T1);
+let ov,ovw,zoomAt=()=>{}; const TOT=yrs(T1);
 function ovUpdate(){const tw=TOT*pxy; ovw.style.left=Math.max(0,(sc.scrollLeft-PAD)/tw*100)+"%"; ovw.style.width=Math.min(100,sc.clientWidth/tw*100)+"%"}
 function go(left){const far=Math.abs(left-sc.scrollLeft)>sc.clientWidth*2.5; sc.scrollTo({left,behavior:far?"auto":"smooth"})}
 function govLine(g){return g[0]+". "+(isCBS(g)?"Kabine (CB "+esc(g[1].split(" ").pop())+")":esc(g[1]))}
 const pbtn=(n,col)=>`<button class="pchip" data-person="${esc(baseName(n))}">${avatar(n,col)}<span><span class="n">${esc(baseName(n))}</span></span></button>`;
 function show(key,scroll){
   selKey=key; const t=key.replace(/\d+$/,""), i=+key.match(/\d+$/)[0]; let h="";
+  if(scroll&&HID.has(LANEOF[t])){HID.delete(LANEOF[t]); saveTL(); syncRows(); fit()}
   if(t==="gov"){const g=G[i]; const fins=F.filter(f=>overl(f[1],f[2],g[2],g[3])), cbs=C.filter(c=>overl(c[1],c[2],g[2],g[3])), sy=at(SYS,1,2,g[2]), mbs=MB.filter(m=>overl(m[1],m[2],g[2],g[3]));
     h=`<h3>${avatar(g[1],P[g[4][0]].c)}${g[0]}. Hükümet · ${isCBS(g)?"Cumhurbaşkanı "+esc(g[1])+" başkanlığında kabine":esc(g[1])}</h3><div class="meta">${fd(g[2])} – ${fdEnd(g[3])} · ${dur(g[2],g[3])} · Kuruluş: ${esc(g[5])}</div>
     ${isCBS(g)?`<p><b>Başbakan yok.</b> Başbakanlık 9 Temmuz 2018'de kaldırıldı; yürütme yetkisi Cumhurbaşkanındadır. Bakanları Cumhurbaşkanı atar, hükümet Meclis'ten güvenoyu almaz.</p>`:""}
@@ -293,6 +318,8 @@ function show(key,scroll){
     h=`<h3>${avatar(c[0],P[c[3]].c)}Cumhurbaşkanı · ${esc(c[0])}</h3><div class="meta">${fd(c[1])} – ${fdEnd(c[2])} · ${dur(c[1],c[2])}</div><p>${esc(c[4])}</p><div>${pchipFull(c[3])}</div><p><b>Bu dönemdeki hükümetler:</b> ${gs.map(govLine).join(", ")||"—"}</p><div class="who">${pbtn(c[0],P[c[3]].c)}</div>`}
   if(t==="fin"){const f=F[i]; const gs=G.filter(g=>overl(g[2],g[3],f[1],f[2]));
     h=`<h3>${avatar(f[0],P[f[3]].c)}${esc(finTitle(f[1]))} · ${esc(f[0])}</h3><div class="meta">${fd(f[1])} – ${fdEnd(f[2])} · ${dur(f[1],f[2])}</div><div>${pchipFull(f[3])}</div><p><b>Hükümet(ler):</b> ${gs.map(govLine).join(", ")}</p><div class="who">${pbtn(f[0],P[f[3]].c)}</div>`}
+  if(t==="ikt"){const f=IV[i]; const gs=G.filter(g=>overl(g[2],g[3],f[1],f[2])), fs=F.filter(x=>overl(x[1],x[2],f[1],f[2]));
+    h=`<h3>${avatar(f[0],P[f[3]].c)}${esc(ivTitle(f[1]))} · ${esc(f[0])}</h3><div class="meta">${fd(f[1])} – ${fdEnd(f[2])} · ${dur(f[1],f[2])}</div><div>${pchipFull(f[3])}</div><p>İktisat Vekâleti sanayi, ticaret ve devletçilik politikasından; Maliye Vekâleti ise bütçe, vergi ve borçtan sorumluydu. Bu iki görevde farklı kişiler bulundu.</p><p><b>Aynı dönemdeki maliye vekili:</b> ${fs.map(x=>esc(x[0])+" ("+fd(x[1])+" – "+fdEnd(x[2])+")").join(", ")||"—"}</p><p><b>Hükümet(ler):</b> ${gs.map(govLine).join(", ")}</p><div class="who">${pbtn(f[0],P[f[3]].c)}${fs.map(x=>pbtn(x[0],P[x[3]].c)).join("")}</div>`}
   if(t==="sul"){const x=SUL[i]; const evs=EVO.filter(v=>v[0]>=x[1]&&v[0]<x[2]); const es=ERAS.filter(e=>overl(e.s,e.e,x[1],x[2]));
     h=`<h3>${avatar(x[0],SULC)}Padişah · ${esc(x[0])}</h3><div class="meta">${fd(x[1])} – ${fd(x[2])} · ${dur(x[1],x[2])}</div>${evs.length?`<p><b>Saltanatında:</b></p><ul>${evs.map(v=>`<li>${esc(fdx(v[0],v[3]))}: ${esc(v[1])}</li>`).join("")}</ul>`:""}<div class="jump">${es.map(e=>`<button data-goera="${e.id}">${esc(e.range)} dönemi</button>`).join("")}</div>`}
   if(t==="ot"){const x=OTT[i]; const su=SUL.filter(s=>overl(s[1],s[2],x[1],x[2]));
@@ -314,7 +341,7 @@ function show(key,scroll){
     <p class="note">${m[1]>="2001-04-25"?"2001'den beri Merkez Bankası kanunen bağımsızdır; temel amacı fiyat istikrarıdır.":m[1]>="1970-01-14"?"1211 sayılı Kanun (1970) dönemi; banka kamu açıklarının finansmanında da kullanıldı.":"1715 sayılı Kanun (1930) dönemi; kur hükümetçe belirleniyordu."}</p><div class="who">${pbtn(m[0],MBC)}</div>`}
   if(t==="pl"){const p=PL[i]; const gs=G.filter(g=>overl(g[2],g[3],p[1],p[2]));
     h=`<h3><span class="sw" style="background:${p[0].includes("Sanayi")?"#a33":"#6c3fb0"};width:18px;height:18px"></span>${esc(p[0])}</h3><div class="meta">${p[1].slice(0,4)}–${p[2].slice(0,4)}</div><p>${esc(p[3])}</p><p><b>Uygulandığı hükümetler:</b> ${gs.map(govLine).join(", ")||"—"}</p>`}
-  det.innerHTML=`<div class="dhead"><span class="note">Ayrıntı</span><button class="dclose" aria-label="Paneli kapat">Kapat</button></div><div class="dbox">${h}</div>`;
+  det.innerHTML=`<div class="dhead"><i class="grab" aria-hidden="true"></i><span class="note">Ayrıntı</span><button class="dclose" aria-label="Paneli kapat">Kapat</button></div><div class="dbox">${h}</div>`;
   det.querySelector(".dclose").onclick=closeDet; det.scrollTop=0;
   tl.querySelectorAll(".sel").forEach(e=>e.classList.remove("sel"));
   const el=tl.querySelector(`[data-k="${key}"]`); if(el) el.classList.add("sel");
@@ -329,6 +356,37 @@ function reveal(){ // seçili öğeyi görünür yap (panel açılınca çizelge
   if(innerWidth<768&&!det.hidden){const top=det.getBoundingClientRect().top, r=el.getBoundingClientRect(); if(r.bottom>top-12||r.top<120) scrollBy({top:r.bottom-(top-24),behavior:"instant"})}
   readout();
 }
+// ortadaki tarihi koruyarak yeniden yerleştir
+function relayTL(fn){const mid=(sc.scrollLeft+sc.clientWidth/2-PAD)/pxy; fn(); sc.scrollLeft=PAD+mid*pxy-sc.clientWidth/2; readout()}
+function syncRows(){const m=$("#rowsmenu"); if(!m)return; m.querySelectorAll("input[data-l]").forEach(c=>c.checked=!HID.has(c.dataset.l)); const n=LANES.length-1-HID.size; $("#brows .cnt").textContent=n<LANES.length-1?`${n}/${LANES.length-1}`:""}
+function initRows(){
+  // 1) satır filtresi
+  const dd=$("#rowsdd"), m=$("#rowsmenu");
+  m.innerHTML=LANES.filter(L=>L.id!=="ax").map(L=>`<label><input type="checkbox" data-l="${L.id}"> ${esc(L.n)}</label>`).join("")+`<div class="rowsbtns"><button type="button" data-a="all">Hepsini göster</button><button type="button" data-a="h">Yükseklikleri sıfırla</button></div>`;
+  syncRows();
+  m.addEventListener("change",e=>{const c=e.target.closest("input[data-l]"); if(!c)return; c.checked?HID.delete(c.dataset.l):HID.add(c.dataset.l); saveTL(); syncRows(); relayTL(fit)});
+  m.addEventListener("click",e=>{const b=e.target.closest("button[data-a]"); if(!b)return; if(b.dataset.a==="all")HID.clear(); else LM={}; saveTL(); syncRows(); relayTL(fit)});
+  document.addEventListener("pointerdown",e=>{if(dd.open&&!dd.contains(e.target))dd.open=false});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&dd.open){dd.open=false;dd.querySelector("summary").focus()}});
+  // 2) Excel gibi satır yüksekliği: etiketin alt kenarını sürükle, çift tıkla sıfırla
+  let rz=null, rzRaf=0;
+  lab.addEventListener("pointerdown",e=>{const h=e.target.closest(".rz"); if(!h)return; e.preventDefault(); const id=h.parentElement.dataset.l; rz={id,y:e.clientY,m0:LM[id]||1,h0:h.parentElement.offsetHeight}; document.body.classList.add("rzing")});
+  addEventListener("pointermove",e=>{if(!rz)return; const m=Math.max(.5,Math.min(3,rz.m0*(rz.h0+e.clientY-rz.y)/rz.h0)); if(Math.abs(m-(LM[rz.id]||1))<.02)return; LM[rz.id]=+m.toFixed(2); if(!rzRaf)rzRaf=requestAnimationFrame(()=>{rzRaf=0; relayTL(render)})});
+  const rzEnd=()=>{if(!rz)return; rz=null; document.body.classList.remove("rzing"); for(const k in LM)if(Math.abs(LM[k]-1)<.03)delete LM[k]; saveTL()};
+  addEventListener("pointerup",rzEnd); addEventListener("pointercancel",rzEnd);
+  lab.addEventListener("dblclick",e=>{const h=e.target.closest(".rz"); if(!h)return; delete LM[h.parentElement.dataset.l]; saveTL(); relayTL(fit)});
+  // 3) TradingView gibi zaman ekseni: Yıl satırında sağa sürükle genişlet, sola sürükle sıkıştır
+  let az=null;
+  sc.addEventListener("pointerdown",e=>{if(!e.target.closest(".lane.ax"))return; const ax=e.clientX-sc.getBoundingClientRect().left; az={x:e.clientX,p0:pxy,tt:(sc.scrollLeft+ax-PAD)/pxy,ax}; e.stopPropagation(); sc.setPointerCapture(e.pointerId); dragMoved=true},true);
+  sc.addEventListener("pointermove",e=>{if(az)zoomAt(az.p0*Math.exp((e.clientX-az.x)*.008),az.tt,az.ax)});
+  const azEnd=()=>{if(az){az=null;setTimeout(()=>{dragMoved=false},0)}}; sc.addEventListener("pointerup",azEnd); sc.addEventListener("pointercancel",azEnd);
+  // genel görünümdeki pencerenin kenarlarını sürükleyerek aralığı seç
+  ovw.innerHTML=`<i class="h l" title="Sürükle: başlangıç"></i><i class="h r" title="Sürükle: bitiş"></i>`;
+  let oe=null;
+  ovw.addEventListener("pointerdown",e=>{const h=e.target.closest(".h"); if(!h)return; e.stopPropagation(); const r=ov.getBoundingClientRect(), tw=TOT*pxy; const a=(sc.scrollLeft-PAD)/tw, b=(sc.scrollLeft-PAD+sc.clientWidth)/tw; oe={left:h.classList.contains("l"),a,b,r}; h.setPointerCapture(e.pointerId)});
+  ovw.addEventListener("pointermove",e=>{if(!oe)return; const f=Math.max(0,Math.min(1,(e.clientX-oe.r.left)/oe.r.width)); let a=oe.left?Math.min(f,oe.b-.004):oe.a, b=oe.left?oe.b:Math.max(f,oe.a+.004); const np=Math.max(ZMIN,Math.min(ZMAX,sc.clientWidth/((b-a)*TOT))); zoomAt(np,oe.left?b*TOT:a*TOT,oe.left?sc.clientWidth:0)});
+  const oeEnd=()=>{oe=null}; ovw.addEventListener("pointerup",oeEnd); ovw.addEventListener("pointercancel",oeEnd);
+}
 function closeDet(){det.hidden=true; $("#v-cizelge").classList.remove("split"); selKey=null; tl.querySelectorAll(".sel").forEach(e=>e.classList.remove("sel"))}
 function initGantt(){
   sc=$("#sc"); tl=$("#tl"); lab=$("#lab"); cl=$("#cl"); det=$("#det"); ov=$("#ov"); ovw=$("#ovw"); PAD=Math.max(16,Math.round(sc.clientWidth/2));
@@ -339,13 +397,21 @@ function initGantt(){
   ov.addEventListener("pointermove",e=>{if(ovDrag)ovJump(e)}); ov.addEventListener("pointerup",()=>{ovDrag=false});
   tl.addEventListener("click",ev=>{if(dragMoved){dragMoved=false;return} const el=ev.target.closest("[data-k]"); if(el) show(el.dataset.k,false)});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!det.hidden&&!document.querySelector("dialog[open]"))closeDet()});
+  // telefonda alt pencere: üstteki tutamaçtan (başlık şeridinden) aşağı çekince kapanır
+  let sh=null;
+  det.addEventListener("pointerdown",e=>{if(innerWidth>=768||!e.target.closest(".dhead")||e.target.closest("button"))return; sh={y:e.clientY,t:performance.now(),dy:0}; det.setPointerCapture(e.pointerId); det.style.transition="none"});
+  det.addEventListener("pointermove",e=>{if(!sh)return; sh.dy=Math.max(0,e.clientY-sh.y); det.style.transform=sh.dy?`translateY(${sh.dy}px)`:""});
+  const shEnd=()=>{if(!sh)return; const dy=sh.dy, v=dy/Math.max(1,performance.now()-sh.t); sh=null; det.style.transition="transform .2s ease";
+    if(dy>Math.min(110,det.offsetHeight*.28)||(v>.5&&dy>30)){det.style.transform=`translateY(${det.offsetHeight+60}px)`; setTimeout(()=>{closeDet(); det.style.transform=""; det.style.transition=""},200)}
+    else{det.style.transform=""; setTimeout(()=>{det.style.transition=""},200)}};
+  det.addEventListener("pointerup",shEnd); det.addEventListener("pointercancel",shEnd);
   // panel açılıp kapanınca genişlik değişir: ortadaki tarihi koru
-  let lastW=sc.clientWidth; const relayout=new ResizeObserver(()=>{const w=sc.clientWidth; if(Math.abs(w-lastW)<2)return; const mid=(sc.scrollLeft+lastW/2-PAD)/pxy; lastW=w; PAD=Math.max(16,Math.round(w/2)); render(); sc.scrollLeft=PAD+mid*pxy-w/2; sizeNow(); readout(); reveal(); setTimeout(()=>{revealKey=null},400)}); relayout.observe(sc);
+  let lastW=sc.clientWidth; const relayout=new ResizeObserver(()=>{const w=sc.clientWidth; if(Math.abs(w-lastW)<2)return; const mid=(sc.scrollLeft+lastW/2-PAD)/pxy; lastW=w; PAD=Math.max(16,Math.round(w/2)); sizeNow(); fit(); sc.scrollLeft=PAD+mid*pxy-w/2; sizeNow(); readout(); reveal(); setTimeout(()=>{revealKey=null},400)}); relayout.observe(sc);
   const eraSel=$("#era"); eraSel.innerHTML+=ERAS_T.map((e,i)=>`<option value="${i}">${esc(e.range)} · ${esc(e.short||e.view)}</option>`).join("");
   eraSel.onchange=()=>{if(eraSel.value!==""){const e=ERAS_T[+eraSel.value]; go(Math.max(0,X(e.s)-sc.clientWidth/2+40)); show("era"+eraSel.value,false)}};
   let reTimer=0,zPend=null,zRaf=0;
   function liveZoom(np,anchorTime,ax){zPend={np,anchorTime,ax}; if(zRaf)return; zRaf=requestAnimationFrame(()=>{zRaf=0;const z=zPend;zPend=null;if(!z)return; pxy=Math.max(ZMIN,Math.min(ZMAX,z.np)); tl.style.setProperty("--z",pxy); sc.scrollLeft=PAD+z.anchorTime*pxy-z.ax; readout(); clearTimeout(reTimer); reTimer=setTimeout(()=>{const keep=(sc.scrollLeft+z.ax-PAD)/pxy; render(); sc.scrollLeft=PAD+keep*pxy-z.ax; readout()},200)})}
-  const zoomTo=(np,ax)=>liveZoom(np,(sc.scrollLeft+ax-PAD)/pxy,ax);
+  zoomAt=liveZoom; const zoomTo=(np,ax)=>liveZoom(np,(sc.scrollLeft+ax-PAD)/pxy,ax);
   $("#zi").onclick=()=>zoomTo(pxy*1.5,sc.clientWidth/2); $("#zo").onclick=()=>zoomTo(pxy/1.5,sc.clientWidth/2);
   let pin=null; const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY), tmid=e=>(e.touches[0].clientX+e.touches[1].clientX)/2-sc.getBoundingClientRect().left;
   sc.addEventListener("touchstart",e=>{if(e.touches.length===2){const ax=tmid(e);pin={d0:tdist(e),p0:pxy,tt:(sc.scrollLeft+ax-PAD)/pxy}}},{passive:true});
@@ -358,18 +424,19 @@ function initGantt(){
   addEventListener("pointermove",e=>{if(md){const dx=e.clientX-md.x;if(Math.abs(dx)>4)dragMoved=true;if(dragMoved)sc.scrollLeft=md.sl-dx}}); addEventListener("pointerup",()=>{md=null});
   $("#b1838").onclick=()=>go(Math.max(0,PAD-24)); $("#b1923").onclick=()=>go(X("1923-10-29")-sc.clientWidth/2); $("#bnow").onclick=()=>go(X(TODAY)-sc.clientWidth/2); $("#bfit").onclick=()=>{pxy=Math.max(ZMIN,(sc.clientWidth-48)/yrs(T1)); render(); sc.scrollLeft=X("1932-01-01")-sc.clientWidth/2; readout()};
   sc.addEventListener("scroll",()=>requestAnimationFrame(readout),{passive:true});
-  let rsT=0; addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeNow();readout()},150)});
+  let rsT=0; addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeNow();const mid=(sc.scrollLeft+sc.clientWidth/2-PAD)/pxy;fit();sc.scrollLeft=PAD+mid*pxy-sc.clientWidth/2;readout()},150)});
   addEventListener("keydown",e=>{if($("#v-cizelge").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; if(e.key==="ArrowRight")sc.scrollBy({left:sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="ArrowLeft")sc.scrollBy({left:-sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="+"||e.key==="=")zoomTo(pxy*1.5,sc.clientWidth/2); if(e.key==="-")zoomTo(pxy/1.5,sc.clientWidth/2)});
   // yardım
-  $("#helpbody").innerHTML=`<p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
+  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın; satır etiketinin alt kenarını sürükleyerek yüksekliğini değiştirin (çift tık: varsayılan). Bu ayarlar tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
     <div class="leg">${ERAS_T.map(e=>`<div><span class="sw" style="background:${e.c}"></span><span><b>${esc(e.range)}</b> ${esc(e.view)}</span></div>`).join("")}${Object.entries(KC).map(([k,c])=>`<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span><span>${KN[k]}</span></div>`).join("")}<div><span class="sw" style="background:${EVC};transform:rotate(45deg)"></span><span>Ekonomi olayı (kırmızı: kriz)</span></div><div><span class="sw" style="background:#a33"></span><span>Sanayi planı (1930'lar)</span></div><div><span class="sw" style="background:#6c3fb0"></span><span>Kalkınma planı (1963'ten)</span></div></div>`;
-  render(); sizeNow(); sc.scrollLeft=Math.max(0,X("1923-10-29")-sc.clientWidth/2); readout();
-  $("#nowmore").onclick=e=>{const o=$("#now").classList.toggle("full"); e.target.setAttribute("aria-expanded",o); e.target.textContent=o?"Daha az":"Daha fazla"; sizeNow()};
+  initRows();
+  sizeNow(); fit(); sc.scrollLeft=Math.max(0,X("1923-10-29")-sc.clientWidth/2); readout();
+  $("#nowmore").onclick=e=>{const o=$("#now").classList.toggle("full"); e.target.setAttribute("aria-expanded",o); e.target.textContent=o?"Daha az":"Daha fazla"; sizeNow(); fit(); readout()};
 }
 
 /* ================= KİŞİLER ================= */
 function renderPeople(){
-  const cats=["all","sul","cb","pm","fin","mb"];
+  const cats=["all","sul","cb","pm","fin","ikt","mb"];
   $("#pf").innerHTML=cats.map((c,i)=>`<button aria-pressed="${i===0}" data-c="${c}">${c==="all"?"Hepsi":CATN[c]}</button>`).join("");
   const draw=c=>{$("#pgrid").innerHTML=PL_.filter(p=>c==="all"||p.cats.has(c)).map(p=>{const f=photo(p.name); const r=p.roles.filter(r=>c==="all"||r.cat===c);
     const lines=[...new Set(r.map(x=>x.t.replace(/ · .*/,"")))].slice(0,2).join(", ");
@@ -389,6 +456,7 @@ function renderTables(){
     T("tS","Genel seçimler (1946–2023)",["Tarih","Seçim","Birinci","Not"],SEC.map((e,i)=>`<tr data-r="sec${i}"><td class="n">${fd(e[0])}</td><td>${e[3]?"Cumhurbaşkanlığı":"Milletvekili genel"}</td><td>${chipP(e[1])}</td><td>${esc(e[2])}</td></tr>`).join(""))+
     T("tC","Cumhurbaşkanları",["Cumhurbaşkanı","Başlangıç","Bitiş","Süre"],C.map((c,i)=>`<tr data-r="cb${i}"><td>${chipP(c[3]).replace(esc(P[c[3]].n),esc(c[0]))}</td><td class="n">${fd(c[1])}</td><td class="n">${fdEnd(c[2])}</td><td class="n">${dur(c[1],c[2])}</td></tr>`).join(""))+
     T("tF","Maliye / Hazine ve Maliye bakanları",["Bakan","Unvan","Başlangıç","Bitiş","Parti"],F.map((f,i)=>`<tr data-r="fin${i}"><td>${esc(f[0])}</td><td>${esc(finTitle(f[1]))}</td><td class="n">${fd(f[1])}</td><td class="n">${fdEnd(f[2])}</td><td>${chipP(f[3])}</td></tr>`).join(""))+
+    T("tIV","İktisat vekilleri (1923–1949)",["Vekil","Unvan","Başlangıç","Bitiş","Parti"],IV.map((f,i)=>`<tr data-r="ikt${i}"><td>${esc(f[0])}</td><td>${esc(ivTitle(f[1]))}</td><td class="n">${fd(f[1])}</td><td class="n">${fdEnd(f[2])}</td><td>${chipP(f[3])}</td></tr>`).join(""))+
     T("tM","Merkez Bankası genel müdürleri ve başkanları",["No","Ad","Unvan","Başlangıç","Bitiş","Süre"],MB.map((m,i)=>`<tr data-r="mb${i}"><td class="n">${i+1}</td><td>${esc(m[0])}</td><td>${esc(mbTitle(m[1]))}</td><td class="n">${fd(m[1])}</td><td class="n">${fdEnd(m[2])}</td><td class="n">${dur(m[1],m[2])}</td></tr>`).join(""),"1931–1970 arasında unvan Genel Müdür; 1211 sayılı Kanun'dan (1970) sonra Başkan. Boşluklarda banka vekâleten yönetildi. 25 Nisan 2001'de (4651 sayılı Kanun) Merkez Bankası'na araç bağımsızlığı ve fiyat istikrarı temel amacı verildi.")+
     T("tP","Kalkınma ve sanayi planları",["Plan","Dönem","Özet"],PL.map((p,i)=>`<tr data-r="pl${i}"><td>${esc(p[0])}</td><td class="n">${p[1].slice(0,4)}–${p[2].slice(0,4)}</td><td>${esc(p[3])}</td></tr>`).join(""))+
     T("tK","Kronoloji (1838–2026)",["Tarih","Olay","Tür","Açıklama"],krono.map(r=>`<tr data-r="${r[4]}"><td class="n">${fdx(r[0],r[5])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join(""))+
@@ -398,66 +466,14 @@ function renderTables(){
 function allTerms(){const m=new Map(); TERMS.forEach(t=>m.set(norm(t.t),{...t})); ERAS.forEach(e=>(e.terms||[]).forEach(t=>{const k=norm(t.t); if(!m.has(k))m.set(k,{...t,era:e.range})})); return [...m.values()].sort((a,b)=>a.t.localeCompare(b.t,"tr"))}
 
 /* ================= ÇALIŞ ================= */
-function selectStudy(s){$$(".studytabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.s===s)); $$(".spane").forEach(p=>p.hidden=p.dataset.s!==s)}
-$(".studytabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) selectStudy(b.dataset.s)});
-const eraOpts=ERAS.map(e=>`<option value="${e.id}">${esc(e.range)} · ${esc(e.short||e.title)}</option>`).join("");
-$("#qera").insertAdjacentHTML("beforeend",eraOpts); $("#cera").insertAdjacentHTML("beforeend",eraOpts);
-const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const uniq4=(right,pool)=>{const o=[right];for(const x of shuf(pool)){if(o.length===4)break;if(x&&!o.includes(x))o.push(x)}return shuf(o)};
-const randDate=(a,b)=>new Date(ms(a)+Math.random()*(ms(b)-ms(a))).toISOString().slice(0,10);
-let qOk=0,qAll=0;
-const allEv=()=>[...EV.map((v,i)=>({d:v[0],t:v[1],x:v[2],f:v[3],k:"ev"+i})),...K.map((k,i)=>({d:k[0],t:k[1],x:k[3],k:"kr"+i})),...ERAS.flatMap(e=>(e.events||[]).map(v=>({d:v[0].length===4?v[0]+"-01-01":v[0],t:v[1],x:v[2],f:v[0].length===4?"y":"",era:e.id})))];
-function QT(fe){ // fe: seçili dönem (ya da null)
-  const inE=(a,b)=>!fe||overl(a,b,fe.s,fe.e), inD=d=>!fe||(d>=fe.s&&d<fe.e);
-  const gens=[];
-  const Gs=G.filter(g=>!isCBS(g)&&ms(g[3])-ms(g[2])>200*864e5&&inE(g[2],g[3]));
-  if(Gs.length) gens.push(()=>{const g=pick(Gs),d=randDate(g[2]>(fe?.s||"")?g[2]:fe.s,g[3]<(fe?.e||"9")?g[3]:fe.e);return {q:`${fd(d)} tarihinde başbakan kimdi?`,o:uniq4(g[1],[...new Set(G.filter(x=>!isCBS(x)).map(x=>x[1]))]),a:g[1],ex:`${g[0]}. Hükümet: ${g[1]} (${fd(g[2])} – ${fdEnd(g[3])}).`,k:"gov"+G.indexOf(g)}});
-  const pad=(s,days)=>new Date(ms(s)+days*864e5).toISOString().slice(0,10);
-  const Cs=C.filter(c=>!c[0].includes("vekâleten")&&ms(c[2])-ms(c[1])>120*864e5&&overl(pad(c[1],40),pad(c[2],-40),fe?.s||"0",fe?.e||"9"));
-  if(Cs.length) gens.push(()=>{const c=pick(Cs);const a=pad(c[1],40),b=pad(c[2],-40);const d=randDate(a>(fe?.s||"")?a:fe.s,b<(fe?.e||"9")?b:fe.e);return {q:`${d.slice(0,4)} yılının ${MON[+d.slice(5,7)-1]} ayında cumhurbaşkanı kimdi?`,o:uniq4(c[0],C.filter(x=>!x[0].includes("vekâleten")).map(x=>x[0])),a:c[0],ex:`${c[0]}: ${fd(c[1])} – ${fdEnd(c[2])}.`,k:"cb"+C.indexOf(c)}});
-  const Gp=G.filter(g=>inE(g[2],g[3]));
-  if(Gp.length) gens.push(()=>{const g=pick(Gp),lab=x=>x[4].map(k=>P[k].n).join("–"),right=lab(g);return {q:`${g[0]}. Hükümet (${g[1]}, ${g[2].slice(0,4)}) hangi parti(ler)den oluşuyordu?`,o:uniq4(right,[...new Set(G.map(lab))]),a:right,ex:`${g[0]}. Hükümet: ${right}. Kuruluş: ${g[5]}.`,k:"gov"+G.indexOf(g)}});
-  const evs=allEv().filter(v=>inD(v.d)&&v.f!=="y"&&v.f!=="m");
-  if(evs.length){
-    gens.push(()=>{const v=pick(evs),y=+v.d.slice(0,4),right=String(y);const pool=[-11,-7,-4,-3,-2,-1,1,2,3,4,6,9].map(k=>String(y+k)).filter(x=>+x>=1838&&+x<=2026);return {q:`"${v.t}" hangi yıl oldu?`,o:uniq4(right,pool),a:right,ex:`${fd(v.d)}: ${v.x||v.t}`,k:v.k,era:v.era}});
-    gens.push(()=>{const v=pick(evs),e=eraOf(v.d),right=e.range+" · "+e.view;return {q:`"${v.t}" hangi döneme aittir?`,o:uniq4(right,ERAS.map(x=>x.range+" · "+x.view)),a:right,ex:`${fdx(v.d,v.f)}: ${v.t}. Dönem: ${e.range}, ${e.title}.`,k:v.k,era:e.id}});
-  }
-  const Es=fe?[fe]:ERAS;
-  gens.push(()=>{const e=pick(Es);return {q:`${e.range} döneminin hâkim iktisat görüşü hangisidir?`,o:uniq4(e.view,ERAS.map(x=>x.view)),a:e.view,ex:`${e.range} · ${e.title}. ${(e.lead||e.summary||"").split(". ").slice(0,2).join(". ")}`,era:e.id}});
-  gens.push(()=>{const e=pick(Es);const right=e.axis<-0.2?"Devlet öncülüğü, içe dönük":e.axis>0.2?"Piyasa öncülüğü, dışa açık":"İkisi arasında / karışık";return {q:`${e.range} (${e.short||e.title}) dönemi devlet–piyasa ekseninde nereye düşer?`,o:["Devlet öncülüğü, içe dönük","Piyasa öncülüğü, dışa açık","İkisi arasında / karışık"],a:right,ex:`${e.view}.`,era:e.id}});
-  const Fs=F.filter(f=>ms(f[2])-ms(f[1])>300*864e5&&inE(f[1],f[2]));
-  if(Fs.length) gens.push(()=>{const f=pick(Fs),g=pick(G.filter(g=>overl(g[2],g[3],f[1],f[2])));return {q:`${g[0]}. Hükümet (${isCBS(g)?"CB "+g[1]:g[1]}) döneminde maliye bakanlarından biri kimdi?`,o:uniq4(f[0],[...new Set(F.filter(x=>!overl(x[1],x[2],g[2],g[3])).map(x=>x[0]))]),a:f[0],ex:`${f[0]}: ${finTitle(f[1])}, ${fd(f[1])} – ${fdEnd(f[2])}.`,k:"fin"+F.indexOf(f)}});
-  const Ss=SEC.filter(x=>!x[3]&&inD(x[0]));
-  if(Ss.length) gens.push(()=>{const e=pick(Ss),right=P[e[1]].n;return {q:`${fd(e[0])} genel seçiminde birinci parti hangisiydi?`,o:uniq4(right,[...new Set(SEC.map(x=>P[x[1]].n)),"CHP","AP","DYP","ANAP"]),a:right,ex:e[2],k:"sec"+SEC.indexOf(e)}});
-  const Ps=PL.filter(p=>inE(p[1],p[2]));
-  if(Ps.length) gens.push(()=>{const p=pick(Ps),right=p[1].slice(0,4)+"–"+p[2].slice(0,4);return {q:`${p[0]} hangi yılları kapsar?`,o:uniq4(right,PL.map(x=>x[1].slice(0,4)+"–"+x[2].slice(0,4))),a:right,ex:`${p[0]} (${right}): ${p[3]}`,k:"pl"+PL.indexOf(p)}});
-  return gens;
-}
-function newQ(){
-  const fe=ERAS.find(e=>e.id===$("#qera").value)||null, Q=pick(QT(fe))(), qb=$("#qb");
-  qb.innerHTML=`<div class="q">${esc(Q.q)}</div><div class="opts">${Q.o.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="qx" aria-live="polite"></div>`;
-  let done=false;
-  qb.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(done)return; done=true; qAll++; const ok=b.dataset.o===Q.a; if(ok)qOk++;
-    qb.querySelectorAll(".opts button").forEach(x=>{if(x.dataset.o===Q.a)x.classList.add("ok"); else if(x===b)x.classList.add("no")});
-    $("#qs").textContent=`Doğru: ${qOk} / ${qAll}`;
-    $("#qx").innerHTML=`<p><b>${ok?"Doğru.":"Yanlış."}</b> ${esc(Q.ex)}</p><div class="jump"><button class="primary" id="qn2">Sonraki soru</button>${Q.k&&!Q.era?`<button id="qg">Çizelgede göster</button>`:""}${Q.era?`<button data-goera="${Q.era}">Döneme git</button>`:""}</div>`;
-    $("#qn2").onclick=newQ; const qg=$("#qg"); if(qg) qg.onclick=()=>goView("cizelge",()=>show(Q.k,true));
-  });
-}
-$("#qn").onclick=newQ;
-// kavram kartları
-let cards=[],ci=0,flipped=false;
-function buildCards(){const id=$("#cera").value; cards=id?(ERAS.find(e=>e.id===id).terms||[]).map(t=>({...t,era:ERAS.find(e=>e.id===id).range})):shuf(allTerms()); ci=0; flipped=false; drawCard()}
-function drawCard(){const c=cards[ci]; $("#cpos").textContent=cards.length?`${ci+1} / ${cards.length}`:""; $("#card").innerHTML=!c?`<div class="d">Bu dönem için kavram yok.</div>`:flipped?`<div class="t" style="font-size:20px">${esc(c.t)}${c.en?` <span class="en" lang="en">${esc(c.en)}</span>`:""}</div><div class="d">${esc(c.d)}</div>${c.era?`<div class="e">${esc(c.era)}</div>`:""}`:`<div class="t">${esc(c.t)}</div>${c.en?`<div class="en" lang="en">${esc(c.en)}</div>`:""}<div class="e">Tanımı görmek için dokunun</div>`}
-$("#card").onclick=()=>{flipped=!flipped;drawCard()}; $("#card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flipped=!flipped;drawCard()}};
-$("#cflip").onclick=()=>{flipped=!flipped;drawCard()}; $("#cnext").onclick=()=>{ci=(ci+1)%Math.max(1,cards.length);flipped=false;drawCard()}; $("#cprev").onclick=()=>{ci=(ci-1+cards.length)%Math.max(1,cards.length);flipped=false;drawCard()};
-$("#cera").onchange=buildCards;
-function renderOpen(){$("#openq").innerHTML=ERAS.filter(e=>e.qa?.length).map(e=>`<h3 class="sub" style="margin-top:20px">${esc(e.range)} · ${esc(e.short||e.title)}</h3>${e.qa.map(q=>`<details class="oq"><summary>${esc(q.q)}<small>Cevabı görmek için dokunun</small></summary><div class="a">${esc(q.a)}</div></details>`).join("")}`).join("")}
 $("#rqhide").onchange=e=>$("#rql").classList.toggle("quiz",e.target.checked);
 $("#rql").addEventListener("click",e=>{const q=e.target.closest(".rqq"); if(q&&$("#rql").classList.contains("quiz")) q.parentElement.classList.toggle("show")});
-function renderRQ(){const box=$("#rql"); if(!box)return; box.innerHTML=RQ.length?ERAS.filter(e=>rqOf(e).length).map(e=>`<h3 class="sub" style="margin-top:18px">${esc(e.range)} · ${esc(e.short||e.title)}</h3>${rqOf(e).map(rqHtml).join("")}`).join(""):`<p class="note">Henüz soru yok.</p>`}
-function renderExam(){$("#examl").innerHTML=ERAS.filter(e=>e.exam?.length).map(e=>`<div class="examgrp"><h4 style="color:${e.c}">${esc(e.range)} · ${esc(e.short||e.title)}</h4><ul>${e.exam.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+let rqSet=(RQSETS.at(-1)||{}).id||1;
+$("#rqsets").innerHTML=RQSETS.map(s=>`<button data-set="${s.id}" aria-pressed="false">${esc(s.n)} · ${esc(s.d)} (${RQ.filter(q=>q.set===s.id).length} soru)</button>`).join("");
+function renderRQ(){const box=$("#rql"); if(!box)return; const L=RQ.filter(q=>q.set===rqSet);
+  $$("#rqsets button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.set===rqSet));
+  box.innerHTML=L.length?ERAS.filter(e=>L.some(q=>q.era===e.id)).map(e=>`<h3 class="sub" id="rqe-${e.id}" style="margin-top:18px">${esc(e.range)} · ${esc(e.short||e.title)}</h3>${L.filter(q=>q.era===e.id).map(q=>rqHtml(q)).join("")}`).join(""):`<p class="note">Henüz soru yok.</p>`}
+$("#rqsets")?.addEventListener("click",e=>{const b=e.target.closest("button[data-set]"); if(!b)return; rqSet=+b.dataset.set; renderRQ()});
 
 /* ================= ARAMA ================= */
 const IDX=[];
@@ -466,7 +482,7 @@ PL_.forEach(p=>IDX.push({l:p.name,k:[...p.cats].map(c=>CATN[c]).join(", "),av:p,
 G.forEach((g,i)=>{if(!isCBS(g))IDX.push({l:g[0]+". Hükümet – "+g[1]+" ("+g[2].slice(0,4)+")",k:"Hükümet",go:()=>goView("cizelge",()=>show("gov"+i,true))})});
 SUL.forEach((x,i)=>IDX.push({l:x[0]+" ("+x[1].slice(0,4)+"–"+x[2].slice(0,4)+")",k:"Padişah",go:()=>goView("cizelge",()=>show("sul"+i,true))}));
 OTT.forEach((x,i)=>IDX.push({l:x[0]+" ("+x[1].slice(0,4)+"–"+x[2].slice(0,4)+")",k:"Hükümet",go:()=>goView("cizelge",()=>show("ot"+i,true))}));
-RQ.forEach(r=>IDX.push({l:"Q"+r.n+": "+r.q,k:"Lecturer's question",go:()=>goView("calis",()=>{selectStudy("rq")})}));
+RQ.forEach(r=>IDX.push({l:"Q"+r.n+": "+r.q,k:"Lecturer's question",go:()=>goView("calis",()=>{rqSet=r.set; renderRQ()})}));
 EV.forEach((v,i)=>IDX.push({l:v[1]+" ("+v[0].slice(0,4)+")",k:"Ekonomi olayı",go:()=>v[0]<"1923"?location.hash="era-"+eraOf(v[0]).id:goView("cizelge",()=>show("ev"+i,true))}));
 K.forEach((k,i)=>IDX.push({l:k[1]+" ("+k[0].slice(0,4)+")",k:KN[k[2]],go:()=>goView("cizelge",()=>show("kr"+i,true))}));
 ERAS.forEach(e=>(e.events||[]).forEach(v=>IDX.push({l:v[1]+" ("+v[0].slice(0,4)+")",k:"Olay · "+e.range,go:()=>location.hash="era-"+e.id})));
@@ -477,7 +493,7 @@ const sd=$("#search"), q=$("#q"), res=$("#res");
 $("#openSearch").onclick=()=>{openDialog(sd);q.value="";res.innerHTML=`<p class="e">Örnek: "Özal", "devalüasyon", "1958", "ithal ikamesi".</p>`;q.focus()};
 addEventListener("keydown",e=>{if((e.key==="/"||(e.key==="k"&&(e.ctrlKey||e.metaKey)))&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$("#openSearch").click()}});
 q.addEventListener("input",()=>{const v=norm(q.value.trim()); if(v.length<2){res.innerHTML="";return}
-  if(!TERMIDX) TERMIDX=allTerms().map(t=>({l:t.t,k:"Kavram: "+t.d.slice(0,70)+(t.d.length>70?"…":""),go:()=>{goView("calis",()=>{selectStudy("cards");$("#cera").value="";cards=[t];ci=0;flipped=true;drawCard()})}}));
+  if(!TERMIDX) TERMIDX=allTerms().map(t=>({l:t.t,k:"Kavram: "+t.d.slice(0,70)+(t.d.length>70?"…":""),go:()=>{goView("tablolar",()=>{const d=[...$$("#tables details")].at(-1); if(d){d.open=true; const dt=[...d.querySelectorAll("dt")].find(x=>x.textContent===t.t)||d; dt.scrollIntoView({block:"center"})}})}}));
   const hits=[...IDX,...TERMIDX].filter(r=>norm(r.l+" "+r.k).includes(v)).slice(0,40);
   res.innerHTML=hits.length?hits.map((r,i)=>`<button data-i="${i}">${r.av?avatar(r.av.name,r.av.col):""}<span><span class="k">${esc(r.k)}</span>${esc(r.l)}</span></button>`).join(""):`<p class="e">"${esc(q.value)}" için sonuç yok. Daha kısa bir sözcük deneyin.</p>`;
   res._hits=hits});
@@ -485,7 +501,7 @@ res.addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=res.querySelector("button[data-i]"); if(b) b.click()}});
 
 /* ================= başlat ================= */
-drawPend(); addEventListener("resize",()=>{clearTimeout(drawPend.t);drawPend.t=setTimeout(drawPend,200)}); renderEras(); renderPeople(); renderTables(); renderOpen(); renderExam(); renderRQ(); buildCards();
+drawPend(); addEventListener("resize",()=>{clearTimeout(drawPend.t);drawPend.t=setTimeout(drawPend,200)}); renderEras(); renderPeople(); renderTables(); renderRQ();
 $("#stamp").textContent=`Son güncelleme: ${fd(TODAY)}.`;
 route();
 }

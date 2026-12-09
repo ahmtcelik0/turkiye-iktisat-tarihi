@@ -161,7 +161,10 @@ details::details-content{overflow:clip}
 #ov{position:relative;height:26px;margin:10px 0 8px;border-radius:5px;overflow:hidden;cursor:pointer;touch-action:none;background:var(--raise)}
 #ov .seg{position:absolute;top:0;bottom:0;opacity:.85}
 #ov .yr{position:absolute;top:5px;font-size:10px;color:#000;font-weight:700;transform:translateX(-50%);pointer-events:none}
-#ovw{position:absolute;top:0;bottom:0;border:2px solid #fff;background:rgba(255,255,255,.18);border-radius:4px;pointer-events:none}
+#ovw{position:absolute;top:0;bottom:0;border:2px solid #fff;background:rgba(255,255,255,.18);border-radius:4px;pointer-events:none;min-width:14px}
+#ovw .h{position:absolute;top:-2px;bottom:-2px;width:12px;pointer-events:auto;cursor:ew-resize;touch-action:none}
+#ovw .h.l{left:-7px}#ovw .h.r{right:-7px}
+#ovw .h::after{content:"";position:absolute;top:6px;bottom:6px;left:5px;width:2px;border-radius:1px;background:#fff}
 .wrap{display:flex;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 -1px}
 .lab{flex:0 0 108px;border-right:1px solid var(--line);background:#000;z-index:5}
 .lab div{display:flex;align-items:center;padding:0 8px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);line-height:1.2}
@@ -232,34 +235,6 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr[data-r]{cursor:pointer}
 tr[data-r]:hover td{background:var(--raise)}
 
-/* ---------- çalış ---------- */
-.studytabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 14px;scrollbar-width:none}
-.studytabs button{flex:none;border-radius:999px}
-.studytabs button[aria-selected="true"]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:650}
-.qtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.qtop label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.qtop select{max-width:220px}
-#qb .q{font-size:19px;font-weight:650;margin:6px 0 12px;line-height:1.35;max-width:46ch}
-.opts{display:grid;grid-template-columns:1fr;gap:8px;max-width:760px}
-@media (min-width:640px){.opts{grid-template-columns:1fr 1fr}}
-.opts button{text-align:left;min-height:50px;padding:10px 14px;line-height:1.35}
-.opts button.ok{background:#1d6b3a;border-color:#2e9b57;color:#fff}
-.opts button.no{background:#7a1f1f;border-color:#c0392b;color:#fff}
-#qx{margin-top:12px;max-width:760px}
-.card{min-height:220px;max-width:640px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 24px;border:1px solid var(--line2);border-radius:14px;background:var(--raise);cursor:pointer;user-select:none}
-.card .t{font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1.1;font-variation-settings:"wdth" 80}
-.card .d{font-family:var(--read);font-size:17px;line-height:1.6}
-.card .e{font-size:13px;color:var(--mute)}
-.cardbtns{display:flex;gap:8px;margin-top:12px;max-width:640px}
-.cardbtns button{flex:1}
-.oq{border-top:1px solid var(--line);max-width:80ch}
-.oq summary{list-style:none;display:block;padding:12px 0;cursor:pointer;font-weight:600}
-.oq summary::-webkit-details-marker{display:none}
-.oq summary small{display:block;color:var(--dim);font-weight:450;font-size:12.5px}
-.oq .a{font-family:var(--read);color:#ddd8cd;padding:0 0 14px;font-size:15.5px;line-height:1.6}
-.examgrp h4{margin:22px 0 6px;font-size:16px}
-.examgrp ul{margin:0;padding-left:20px;max-width:80ch}
-.examgrp li{margin:6px 0;font-size:15px}
 
 /* ---------- diyaloglar ---------- */
 dialog{background:#0c0c0c;color:var(--ink);border:1px solid var(--line2);border-radius:14px;padding:0;width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 40px);overscroll-behavior:contain}
@@ -320,7 +295,6 @@ table.mini th{position:static}
 /* ---------- İngilizce terimler ve hocanın soruları ---------- */
 .en{color:var(--market);font-weight:500;font-size:.9em}
 .en-t{margin:-4px 0 10px;color:var(--market);font-size:15px}
-.card .en{display:block;margin-top:6px;font-size:16px}
 .rq{border-top:1px solid var(--line);padding:12px 0}
 .rqq{font-weight:650;margin:0 0 6px;font-size:16px;line-height:1.45}
 .rqn{display:inline-block;min-width:34px;color:var(--market);font-weight:750}
@@ -344,7 +318,7 @@ table.mini th{position:static}
 .pend figcaption,.eranav a .nm{color:#9e9a92}
 #cl{opacity:.75}
 @media (min-width:768px){.who{flex-wrap:wrap;overflow:visible}}
-@media (max-width:767.98px){.who,.eranav,.filters,.studytabs{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}}
+@media (max-width:767.98px){.who,.eranav,.filters{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}}
 #det .who{flex-wrap:wrap;overflow:visible}
 .nowmore{display:none}
 @media (max-width:600px){
@@ -359,7 +333,8 @@ table.mini th{position:static}
   #ov .yr:nth-child(4){display:none}
 }
 @media (max-width:767.98px){
-  #det::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#555;margin:8px auto 0}
+  #det .dhead{padding-top:22px;touch-action:none;cursor:grab;user-select:none}
+  #det .dhead .grab{position:absolute;left:50%;top:8px;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.55);transform:translateX(-50%)}
   #det .dbox{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
   #det{box-shadow:0 -14px 32px rgba(0,0,0,.85);border-top:1px solid rgba(255,255,255,.16)}
 }
@@ -421,7 +396,7 @@ table.mini th{position:static}
 @media (min-width:901px){
   #v-cizelge{padding-top:6px}
   #v-cizelge .vhead{display:none}
-  .bar .hint{display:inline;margin-left:auto;font-size:12.5px;color:var(--mute)}
+  .bar .hint{display:inline;margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   #now .v{-webkit-line-clamp:1;line-clamp:1}
   #now{padding:7px 12px}
 }
@@ -441,3 +416,48 @@ table.mini th{position:static}
 .tlbtn{margin-top:6px;min-height:32px;padding:0 12px;font-size:13px;border-radius:8px}
 .pcard .pls{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
 .pcard .pls .lg{width:22px;height:22px;font-size:7px}
+/* İktisat Vekili sütunu ve tek ekrana sığdırma (9 Aralık 2026) */
+@media (min-width:901px){#now{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1200px){#now{grid-template-columns:.8fr repeat(8,minmax(0,1fr))}#v-cizelge.split #now{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:901px) and (max-width:1359.98px){.bar .hint{display:none}}
+/* hocanın soruları: sınav cevabı + altı çizili kritik ifadeler + Türkçe açıklama (9 Aralık 2026) */
+.rq{max-width:80ch;padding:16px 0 14px}
+.rqset{display:inline-block;margin-right:8px;font-size:11.5px;font-weight:650;padding:1px 7px;border-radius:999px;background:rgba(95,179,217,.14);color:var(--market);vertical-align:2px}
+.rqx{margin:8px 0 10px;padding:10px 14px 4px;border-left:3px solid var(--market);background:var(--raise);border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.55;color:#e8e3d8}
+.rqlab{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--market);margin-bottom:6px}
+.rqlab span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mute)}
+.rqx p{margin:0 0 8px}.rqx ul{margin:0 0 8px;padding-left:20px}.rqx li{margin:3px 0}
+.rqx p.num{padding-left:18px;text-indent:-18px}
+.rqx u,.rq-note u,#v-calis .note u{text-decoration:underline;text-decoration-color:#f2b84b;text-decoration-thickness:2px;text-underline-offset:3px;color:#fff}
+.rqx b{color:#fff}
+.rqx .marks{font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line2);padding-top:7px;margin-top:4px}
+.rqx .marks b{color:#cfcac0}
+.trn{margin:0 0 8px;padding:8px 14px;border-left:3px solid #6f6a60;font-size:15px;line-height:1.55}
+.trn b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.trn p{margin:0}
+#rqsets{margin:0 0 4px}
+#rql.quiz .rq:not(.show) .rqx,#rql.quiz .rq:not(.show) .trn{display:none}
+
+/* çizelge: satır filtresi, satır yüksekliği, zaman ekseni */
+.rowsdd{position:relative}
+.rowsdd>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--raise);cursor:pointer;user-select:none}
+.rowsdd>summary::-webkit-details-marker{display:none}
+.rowsdd>summary::after{content:"▾";font-size:11px;color:var(--mute)}
+.rowsdd[open]>summary{border-color:var(--ink)}
+.rowsdd .cnt{font-size:12px;color:var(--amber,#d68b1e)}
+.rowsmenu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:230px;background:#0c0c0c;border:1px solid var(--line2);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.rowsmenu label{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:6px;font-size:14px;cursor:pointer}
+.rowsmenu label:hover{background:var(--raise)}
+.rowsmenu input{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#d68b1e}
+.rowsbtns{display:flex;gap:6px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.rowsbtns button{flex:1;font-size:12.5px;min-height:32px;padding:0 8px}
+@media (max-width:767.98px){.rowsmenu{left:0;right:auto;max-width:calc(100vw - 40px)}}
+.lab div{position:relative}
+.lab .rz{position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:2;touch-action:none}
+.lab .rz:hover,.rzing .lab .rz{background:linear-gradient(transparent 3px,#d68b1e 3px 5px,transparent 5px)}
+.rzing,.rzing *{cursor:row-resize!important;user-select:none}
+.lane.ax{cursor:ew-resize;touch-action:none}
+.lab div.ax{cursor:default}
+
+.grab{display:none}
+@media (max-width:767.98px){#det .grab{display:block}}

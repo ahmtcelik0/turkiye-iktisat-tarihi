@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap">
-<link rel="stylesheet" href="style.css?v=1796690483">
+<link rel="stylesheet" href="style.css?v=1796851125">
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -48,7 +48,7 @@
 <section class="view" id="v-cizelge" data-view="cizelge" hidden>
   <div class="vhead">
     <h2>Çizelge: kim, ne zaman, hangi politika?</h2>
-    <p class="note">Sürükleyin veya fare tekerleğiyle kaydırın; Ctrl + tekerlek yakınlaştırır. Kırmızı çizgi ortadaki tarih; bir şeride tıklayınca ayrıntısı açılır.</p>
+    <p class="note">Sürükleyerek kaydırın; Yıl satırında sola/sağa sürükleyince zaman sıkışır/genişler. Kırmızı çizgi ortadaki tarih.</p>
   </div>
   <div class="bar">
     <button id="zo" aria-label="Uzaklaştır">−</button>
@@ -58,7 +58,8 @@
     <button id="b1923">1923</button>
     <button id="bnow">Bugün</button>
     <button id="bfit" title="1838–2026 tek ekranda">Tümü</button>
-    <span class="hint">Sürükle veya tekerlekle kaydır · Ctrl + tekerlek: yakınlaştır</span>
+    <details class="rowsdd" id="rowsdd"><summary id="brows" role="button">Satırlar <span class="cnt"></span></summary><div class="rowsmenu" id="rowsmenu" role="group" aria-label="Gösterilecek satırlar"></div></details>
+    <span class="hint">Yıl satırında sürükle: zamanı sıkıştır/genişlet</span>
   </div>
   <div id="now">
     <div class="d"><div class="k">Tarih</div><div class="v" id="n0">–</div></div>
@@ -67,6 +68,7 @@
     <div><div class="k">İktisat politikası</div><div class="v" id="n6">–</div></div>
     <div><div class="k">Hükümet</div><div class="v" id="n2">–</div></div>
     <div><div class="k" id="n3k">Maliye Bakanı</div><div class="v" id="n3">–</div></div>
+    <div><div class="k" id="n8k">İktisat Vekili</div><div class="v" id="n8">–</div></div>
     <div><div class="k">Merkez Bankası</div><div class="v" id="n5">–</div></div>
     <div><div class="k">Yönetim sistemi</div><div class="v" id="n4">–</div></div>
     <button id="nowmore" class="nowmore" aria-expanded="false">Daha fazla</button>
@@ -109,27 +111,12 @@
 <section class="view" id="v-calis" data-view="calis" hidden>
   <div class="vhead">
     <h2>Çalış</h2>
-    <p class="note">Hocanın soruları (İngilizce, kısa cevaplı), test, kavram kartları ve sınav notları.</p>
+    <p class="note">Hocanın tekrar soruları, sınavda yazılacak cevaplarıyla. Sınav seçin.</p>
   </div>
-  <div class="studytabs" role="tablist" aria-label="Çalışma türü">
-    <button role="tab" aria-selected="true" data-s="rq">Hocanın soruları</button>
-    <button role="tab" aria-selected="false" data-s="quiz">Test</button>
-    <button role="tab" aria-selected="false" data-s="cards">Kavram kartları</button>
-    <button role="tab" aria-selected="false" data-s="open">Açık uçlu</button>
-    <button role="tab" aria-selected="false" data-s="exam">Sınavda dikkat</button>
-  </div>
-  <div class="spane" data-s="rq"><p class="note" style="margin-top:0">Ders İngilizce: soru ve kısa cevaplar İngilizce, altta Türkçe not var. Kaynak: hocanın tekrar soruları (Ottoman Empire–1929).</p><label class="selftest"><input type="checkbox" id="rqhide"> Kendini dene: cevapları gizle (soruya dokununca açılır)</label><div id="rql"></div></div>
-  <div class="spane" data-s="quiz" hidden>
-    <div class="qtop"><label>Dönem <select id="qera"><option value="">Hepsi</option></select></label><button id="qn" class="primary">Yeni soru</button><span class="note" id="qs">Doğru: 0 / 0</span></div>
-    <div id="qb"><p class="note">"Yeni soru"ya dokunun. Sorular sitedeki veriden üretilir: bir tarihte kim başbakandı, hangi hükümet hangi partilerdendi, bir olay hangi yıl ve hangi dönemde oldu, dönemin hâkim görüşü neydi.</p></div>
-  </div>
-  <div class="spane" data-s="cards" hidden>
-    <div class="qtop"><label>Dönem <select id="cera"><option value="">Hepsi</option></select></label><span class="note" id="cpos"></span></div>
-    <div class="card" id="card" tabindex="0" role="button" aria-label="Kartı çevir"></div>
-    <div class="cardbtns"><button id="cprev">Önceki</button><button id="cflip" class="primary">Çevir</button><button id="cnext">Sonraki</button></div>
-  </div>
-  <div class="spane" data-s="open" hidden><div id="openq"></div></div>
-  <div class="spane" data-s="exam" hidden><div id="examl"></div></div>
+  <div class="filters" id="rqsets" role="group" aria-label="Sınav"></div>
+  <p class="note" style="margin-top:6px">Her sorunun altında sınavda yazılacak cevap var (İngilizce); <u>altı çizili</u> kavram, sayı ve cümleler cevapta mutlaka geçmeli. Ardından Türkçe açıklama gelir. Slayt ile kitap farklıysa slayttaki rakam yazılır.</p>
+  <label class="selftest"><input type="checkbox" id="rqhide"> Kendini dene: cevapları gizle (soruya dokununca açılır)</label>
+  <div id="rql"></div>
 </section>
 
 <footer class="foot">
@@ -150,7 +137,7 @@
   <div id="pdb"></div>
 </dialog>
 
-<script src="data.js?v=1796690483"></script>
-<script src="app.js?v=1796690483"></script>
+<script src="data.js?v=1796851125"></script>
+<script src="app.js?v=1796851125"></script>
 </body>
 </html>
