@@ -214,8 +214,10 @@ const LANES=[
 // satır görünürlüğü (kullanıcı ayarı, tarayıcıda saklanır)
 const LSget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
 let HID=new Set(LSget("tl.hid",[])); try{localStorage.removeItem("tl.lm")}catch{}
-const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]))}catch{}};
-const VIS=()=>LANES.filter(L=>L.id==="ax"||!HID.has(L.id));
+const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]));localStorage.setItem("tl.ord",JSON.stringify(ORD))}catch{}};
+let ORD=LSget("tl.ord",[]); // kullanıcının satır sırası (Yıl satırı hep en üstte)
+const ORDERED=()=>{const ix=id=>{const i=ORD.indexOf(id);return i<0?1e3+LANES.findIndex(L=>L.id===id):i}; return [LANES[0],...LANES.slice(1).sort((a,b)=>ix(a.id)-ix(b.id))]};
+const VIS=()=>ORDERED().filter(L=>L.id==="ax"||!HID.has(L.id));
 const LANEOF={gov:"gov",ot:"gov",fin:"fin",ikt:"ikt",mb:"mb",cb:"cb",sul:"cb",sys:"sys",kr:"kr",sec:"sec",era:"era",pl:"pl",ev:"ev",eo:"ev"};
 function bar(ya,yb,top,h,col,txt,key,title,opt={}){
   const wy=Math.max(0,yb-ya), w=Math.max(3,wy*pxy), d=opt.person?h-6:0, ps=opt.parties||[];
@@ -361,10 +363,22 @@ function syncRows(){const m=$("#rowsmenu"); if(!m)return; m.querySelectorAll("in
 function initRows(){
   // 1) satır filtresi
   const dd=$("#rowsdd"), m=$("#rowsmenu");
-  m.innerHTML=LANES.filter(L=>L.id!=="ax").map(L=>`<label><input type="checkbox" data-l="${L.id}"> ${esc(L.n)}</label>`).join("")+`<div class="rowsbtns"><button type="button" data-a="all">Hepsini göster</button></div>`;
+  const drawMenu=()=>{m.innerHTML=`<p class="rowshint">Kutucuk: göster/gizle · ⠿ tutup sürükle: sırayı değiştir</p><div class="rrows">`+ORDERED().slice(1).map(L=>`<div class="rrow" data-l="${L.id}"><button type="button" class="drag" aria-label="${esc(L.n)} satırını taşı (yukarı/aşağı ok)">⠿</button><label><input type="checkbox" data-l="${L.id}"> ${esc(L.n)}</label></div>`).join("")+`</div><div class="rowsbtns"><button type="button" data-a="all">Hepsini göster</button><button type="button" data-a="ord">Varsayılan sıra</button></div>`; syncRows()};
+  drawMenu();
+  const applyOrd=()=>{ORD=[...m.querySelectorAll(".rrow")].map(r=>r.dataset.l); saveTL(); relayTL(fit)};
   syncRows();
   m.addEventListener("change",e=>{const c=e.target.closest("input[data-l]"); if(!c)return; c.checked?HID.delete(c.dataset.l):HID.add(c.dataset.l); saveTL(); syncRows(); relayTL(fit)});
-  m.addEventListener("click",e=>{const b=e.target.closest("button[data-a]"); if(!b)return; HID.clear(); saveTL(); syncRows(); relayTL(fit)});
+  m.addEventListener("click",e=>{const b=e.target.closest("button[data-a]"); if(!b)return; if(b.dataset.a==="all")HID.clear(); else{ORD=[];drawMenu()} saveTL(); syncRows(); relayTL(fit)});
+  // sürükle-bırak ile sıralama (fare ve dokunma)
+  let dg=null;
+  m.addEventListener("pointerdown",e=>{const h=e.target.closest(".drag"); if(!h)return; e.preventDefault(); dg={row:h.closest(".rrow"),moved:false}; dg.row.classList.add("dragging")});
+  addEventListener("pointermove",e=>{if(!dg)return; const box=m.querySelector(".rrows"), rows=[...box.children].filter(r=>r!==dg.row);
+    const nxt=rows.find(r=>{const b=r.getBoundingClientRect(); return e.clientY<b.top+b.height/2});
+    if(nxt){if(dg.row.nextElementSibling!==nxt){box.insertBefore(dg.row,nxt);dg.moved=true}} else if(box.lastElementChild!==dg.row){box.appendChild(dg.row);dg.moved=true}
+    const mr=m.getBoundingClientRect(); if(e.clientY<mr.top+30)m.scrollTop-=8; else if(e.clientY>mr.bottom-30)m.scrollTop+=8});
+  const dgEnd=()=>{if(!dg)return; dg.row.classList.remove("dragging"); const mv=dg.moved; dg=null; if(mv)applyOrd()};
+  addEventListener("pointerup",dgEnd); addEventListener("pointercancel",dgEnd);
+  m.addEventListener("keydown",e=>{const h=e.target.closest(".drag"); if(!h||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return; e.preventDefault(); const r=h.closest(".rrow"), o=e.key==="ArrowUp"?r.previousElementSibling:r.nextElementSibling; if(!o)return; e.key==="ArrowUp"?o.before(r):o.after(r); h.focus(); applyOrd()});
   document.addEventListener("pointerdown",e=>{if(dd.open&&!dd.contains(e.target))dd.open=false});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&dd.open){dd.open=false;dd.querySelector("summary").focus()}});
   // 2) TradingView gibi zaman ekseni: Yıl satırında sağa sürükle genişlet, sola sürükle sıkıştır
@@ -419,7 +433,7 @@ function initGantt(){
   let rsT=0; addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeNow();const mid=(sc.scrollLeft+sc.clientWidth/2-PAD)/pxy;fit();sc.scrollLeft=PAD+mid*pxy-sc.clientWidth/2;readout()},150)});
   addEventListener("keydown",e=>{if($("#v-cizelge").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; if(e.key==="ArrowRight")sc.scrollBy({left:sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="ArrowLeft")sc.scrollBy({left:-sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="+"||e.key==="=")zoomTo(pxy*1.5,sc.clientWidth/2); if(e.key==="-")zoomTo(pxy/1.5,sc.clientWidth/2)});
   // yardım
-  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın; bu seçim tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
+  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın, ⠿ tutamacından sürükleyerek sırasını değiştirin; bu seçimler tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
     <div class="leg">${ERAS_T.map(e=>`<div><span class="sw" style="background:${e.c}"></span><span><b>${esc(e.range)}</b> ${esc(e.view)}</span></div>`).join("")}${Object.entries(KC).map(([k,c])=>`<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span><span>${KN[k]}</span></div>`).join("")}<div><span class="sw" style="background:${EVC};transform:rotate(45deg)"></span><span>Ekonomi olayı (kırmızı: kriz)</span></div><div><span class="sw" style="background:#a33"></span><span>Sanayi planı (1930'lar)</span></div><div><span class="sw" style="background:#6c3fb0"></span><span>Kalkınma planı (1963'ten)</span></div></div>`;
   initRows();
   sizeNow(); fit(); sc.scrollLeft=Math.max(0,X("1923-10-29")-sc.clientWidth/2); readout();
