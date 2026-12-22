@@ -1,0 +1,3 @@
+# Arama motorları bu siteyi dizine almasın; dizinde yalnızca celik.dev olsun
+/*
+  X-Robots-Tag: noindex
