@@ -1,6 +1,6 @@
 # Türkiye İktisat Tarihi (1838–2026)
 
-Türkiye iktisat tarihi için çalışma sitesi: dönemler, yatay çizelge, kişiler ve partiler, tablolar, hocanın soruları ve test.
+Türkiye iktisat tarihi için çalışma sitesi: dönemler, yatay çizelge, kişiler ve partiler, tablolar ve hocanın tekrar soruları.
 
 Canlı adres: https://turkiye-iktisat-tarihi.celik.dev
 
@@ -14,6 +14,10 @@ Canlı adres: https://turkiye-iktisat-tarihi.celik.dev
 - `img/parties/`: parti logoları (`KISALTMA.png`).
 - `bump.sh`: CSS ve JS bağlantılarındaki sürüm numarasını yeniler (tarayıcı önbelleği için).
 - `wrangler.jsonc`, `.assetsignore`: Cloudflare yayın ayarları.
+
+## Görseller
+
+Fotoğraf ve logoların sahibi, lisansı ve kaynağı `GORSELLER.md` dosyasında yazar. Canlı sitede görünen bazı görsellerin serbest lisansı ya da kaynak kaydı olmadığı için bunlar depoda yoktur; yerlerinde baş harfler görünür.
 
 ## Güncelleme ve yayın
 
