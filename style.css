@@ -126,6 +126,11 @@ details::details-content{overflow:clip}
 .evl .dt{font-variation-settings:"wdth" 80;font-weight:650;font-size:14px;color:var(--mute);padding-top:1px}
 .evl .tt{font-weight:650}
 .evl .ds{grid-column:2;font-size:14.5px;color:#cfcac0}
+.era .evl .evd{grid-column:2;border:0;margin:0}
+.era .evl .evd>summary{min-height:36px;font-size:14px;gap:8px;color:var(--mute);width:fit-content}
+.era .evl .evd>summary::before{width:7px;height:7px}
+.evx p{margin:7px 0;font-size:14.5px;line-height:1.55}
+.evx p.note{font-size:13px}
 .evl .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px;border:1px solid currentColor}
 .tag.kriz{color:var(--crisis)}.tag.darbe{color:#ff7b72}.tag.muhtira{color:#f0a35a}.tag.girisim{color:#ff9e9e}.tag.anayasa{color:#8fb8ff}
 /* sayılar */

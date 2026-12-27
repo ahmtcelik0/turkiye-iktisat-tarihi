@@ -1,6 +1,6 @@
 "use strict";
 {
-const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],RQSETS=[],IV=[],WIKI={},PWIKI={},OTT=[]}=window.D;
+const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],RQSETS=[],IV=[],WIKI={},PWIKI={},OTT=[],DET={}}=window.D;
 const SULC="#8c3b3b";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
@@ -127,6 +127,8 @@ function eraPeople(e){
 }
 const paras=t=>{const ss=String(t||"").split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“(])/);const out=[];for(let i=0;i<ss.length;i+=3)out.push(ss.slice(i,i+3).join(" "));return out.map(x=>`<p class="summary">${esc(x)}</p>`).join("")};
 const tagHtml=t=>({darbe:'<span class="tag darbe">darbe</span>',girisim:'<span class="tag girisim">girişim</span>',muhtira:'<span class="tag muhtira">muhtıra</span>',anayasa:'<span class="tag anayasa">anayasa</span>',kriz:'<span class="tag kriz">kriz</span>'}[t]||"");
+// olayın ayrıntısı: DET[başlık]=[neden, ne oldu, sonucu, kaynak]
+const detHtml=t=>{const d=DET[t]; if(!d)return ""; return `<div class="evx">${["Neden","Ne oldu","Sonucu"].map((h,i)=>d[i]?`<p><b>${h}:</b> ${esc(d[i])}</p>`:"").join("")}${d[3]?`<p class="note">Kaynak: ${esc(d[3])}</p>`:""}</div>`};
 const rqOf=e=>RQ.filter(q=>q.era===e.id);
 const safeH=h=>esc(String(h||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")).replace(/&lt;(\/?)(u|b|i)&gt;/g,"<$1$2>");
 const examHtml=ex=>{let o="",lst="";for(const [l,h] of ex||[]){const t=l===1?"ul":"";if(t!==lst){if(lst)o+=`</${lst}>`;if(t)o+=`<${t}>`;lst=t} o+=l===1?`<li>${safeH(h)}</li>`:`<p${l===2?' class="num"':""}>${safeH(h)}</p>`} if(lst)o+=`</${lst}>`; return o};
@@ -149,7 +151,7 @@ function renderEras(){
       ${ppl.length?`<div class="who" aria-label="Bu dönemin kişileri">${ppl.map(([n,r,col])=>`<button class="pchip" data-person="${esc(baseName(n))}">${avatar(n,col)}<span><span class="n">${esc(baseName(n))}</span><span class="r">${esc(r)}</span></span></button>`).join("")}</div>`:""}
       ${e.points?.length?`<ul class="points">${e.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
       <p class="srcs">${e.week?`<span>Ders: ${esc(e.week)}</span>`:""}${e.boratav?`<span>Boratav: “${esc(e.boratav)}”</span>`:""}${e.kazgan?`<span>Kazgan: “${esc(e.kazgan)}”</span>`:""}${e.readings?.length?`<span>Okuma: ${e.readings.map(esc).join(", ")}</span>`:""}</p>
-      ${evs.length?`<details><summary>Önemli olaylar <span class="cnt">${evs.length}</span></summary><div class="dbody"><ul class="evl">${evs.map(v=>`<li><span class="dt">${esc(fdx(v.d,v.f))}</span><span class="tt">${esc(v.t)}${tagHtml(v.tag)}</span>${v.x&&!v.d2?`<span class="ds">${esc(v.x)}</span>`:""}</li>`).join("")}</ul></div></details>`:""}
+      ${evs.length?`<details><summary>Önemli olaylar <span class="cnt">${evs.length}</span></summary><div class="dbody"><ul class="evl">${evs.map(v=>`<li><span class="dt">${esc(fdx(v.d,v.f))}</span><span class="tt">${esc(v.t)}${tagHtml(v.tag)}</span>${v.x&&!v.d2?`<span class="ds">${esc(v.x)}</span>`:""}${DET[v.t]?`<details class="evd"><summary aria-label="Ayrıntı: ${esc(v.t)}">Ayrıntı</summary>${detHtml(v.t)}</details>`:""}</li>`).join("")}</ul></div></details>`:""}
       ${e.numbers?.length?`<details><summary>Kilit sayılar <span class="cnt">${e.numbers.length}</span></summary><div class="dbody"><div class="nums">${e.numbers.map(n=>`<div><div class="l">${esc(n.l)}</div><div class="v">${esc(n.v)}</div>${n.y||n.s?`<div class="s">${esc([n.y,n.s].filter(Boolean).join(" · "))}</div>`:""}</div>`).join("")}</div></div></details>`:""}
       ${rqOf(e).length?`<details class="rqd"><summary>Lecturer's questions <span class="cnt">${rqOf(e).length}</span></summary><div class="dbody">${rqOf(e).map(q=>rqHtml(q,true)).join("")}</div></details>`:""}
       ${e.exam?.length?`<details><summary>Sınavda dikkat <span class="cnt">${e.exam.length}</span></summary><div class="dbody"><ul class="exam">${e.exam.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`:""}
@@ -334,9 +336,9 @@ function show(key,scroll){
   if(t==="sec"){const e=SEC[i]; const after=G.find(g=>g[2]>=e[0]);
     h=`<h3><span class="sw" style="background:${P[e[1]].c};width:18px;height:18px;transform:rotate(45deg)"></span>${e[3]?"Cumhurbaşkanlığı seçimi":"Genel seçim"} · ${fd(e[0])}</h3><div class="meta">Birinci: ${esc(P[e[1]].f)}</div><p>${esc(e[2])}</p>${after&&!e[3]?`<p><b>Sonrasında kurulan hükümet:</b> ${govLine(after)} (${fd(after[2])})</p>`:""}`}
   if(t==="kr"){const k=K[i]; const g=at(G,2,3,k[0]), cb=at(C,1,2,k[0]);
-    h=`<h3><span class="sw" style="background:${KC[k[2]]};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(k[1])}</h3><div class="meta">${fd(k[0])} · ${KN[k[2]]}</div><p>${esc(k[3])}</p><p><b>O gün:</b> CB ${cb?esc(cb[0]):"—"} · Hükümet ${g?govLine(g):"—"}</p>`}
+    h=`<h3><span class="sw" style="background:${KC[k[2]]};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(k[1])}</h3><div class="meta">${fd(k[0])} · ${KN[k[2]]}</div><p>${esc(k[3])}</p>${detHtml(k[1])}<p><b>O gün:</b> CB ${cb?esc(cb[0]):"—"} · Hükümet ${g?govLine(g):"—"}</p>`}
   if(t==="ev"){const v=EV[i]; const g=at(G,2,3,v[0]);
-    h=`<h3><span class="sw" style="background:${v[4]==="kriz"?"#ef5350":EVC};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(v[1])}</h3><div class="meta">${fdx(v[0],v[3])}${g?" · "+govLine(g)+". Hükümet":""} · ${esc(eraOf(v[0]).range)} dönemi</div><p>${esc(v[2])}</p>`}
+    h=`<h3><span class="sw" style="background:${v[4]==="kriz"?"#ef5350":EVC};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(v[1])}</h3><div class="meta">${fdx(v[0],v[3])}${g?" · Hükümet: "+govLine(g):""} · ${esc(eraOf(v[0]).range)} dönemi</div><p>${esc(v[2])}</p>${detHtml(v[1])}`}
   if(t==="mb"){const m=MB[i]; const gs=G.filter(g=>overl(g[2],g[3],m[1],m[2]));
     h=`<h3>${avatar(m[0],MBC)}${esc(mbTitle(m[1]))} · ${esc(m[0])}</h3><div class="meta">${fd(m[1])} – ${fdEnd(m[2])} · ${dur(m[1],m[2])}</div><p><b>Bu dönemdeki hükümetler:</b> ${gs.map(govLine).join(", ")||"—"}</p>
     <p class="note">${m[1]>="2001-04-25"?"2001'den beri Merkez Bankası kanunen bağımsızdır; temel amacı fiyat istikrarıdır.":m[1]>="1970-01-14"?"1211 sayılı Kanun (1970) dönemi; banka kamu açıklarının finansmanında da kullanıldı.":"1715 sayılı Kanun (1930) dönemi; kur hükümetçe belirleniyordu."}</p><div class="who">${pbtn(m[0],MBC)}</div>`}
