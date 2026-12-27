@@ -8,7 +8,7 @@ Canlı adres: https://turkiye-iktisat-tarihi.celik.dev
 
 - `index.html`, `style.css`, `app.js`: sayfa, görünüm ve davranış.
 - `data.js`: bütün içerik (`window.D`). Dönemler, olaylar, hükümetler, cumhurbaşkanları, maliye bakanları, İktisat vekilleri (`IV`, 1923–1949), Merkez Bankası başkanları, planlar, seçimler, partiler ve sözlük burada.
-  - `DET`: olayların ayrıntısı, `"olay başlığı": [neden, ne oldu, sonucu, kaynak]`. Başlık `K` ya da `EV` içindeki başlıkla aynı olmalı; ayrıntısı olmayan olay yalnız kısa metniyle görünür.
+  - `DET`: olayların ayrıntısı, `"olay başlığı": [neden, ne oldu, sonucu, kaynak]`. Başlık `K`, `EV` ya da dönemlerin (`ERAS`) `events` listesindeki başlıkla aynı olmalı; ayrıntısı olmayan olay yalnız kısa metniyle görünür.
   - `RQ`: hocanın tekrar soruları (`set` 1: Osmanlı–1929, `set` 2: 1930–1989). Her soruda sınavda yazılacak cevap (`exam`, kritik ifadeler `<u>` ile altı çizili), puan listesi (`marks`), Türkçe açıklama (`tr`), kısa cevap, anahtar kelimeler ve slayt/kitap notu var.
   - `RQSETS`: Çalış bölümündeki sınav setleri (Midterm 1, Midterm 2; final eklenince `{id:3,...}` ve `set:3` sorular yeter).
 - `img/people/`: kişi fotoğrafları. Dosya adı kişinin adından türetilir (ör. `bulent-ecevit.jpg`); aynı adla üzerine yazmak fotoğrafı değiştirir.
