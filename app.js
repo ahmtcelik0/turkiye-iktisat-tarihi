@@ -1,6 +1,6 @@
 "use strict";
 {
-const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],RQSETS=[],IV=[],WIKI={},PWIKI={},OTT=[],DET={}}=window.D;
+const {P,ERAS,G,C,F,MB,PL,K,EV,SYS,SEC,POLR,TERMS,PHOTO,LOGO,TODAY,INTRO,SUL=[],RQ=[],RQSETS=[],IV=[],WIKI={},PWIKI={},OTT=[],DET={},MAK=[]}=window.D;
 const SULC="#8c3b3b";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
@@ -67,6 +67,8 @@ const CAT1={sul:"Padişah",cb:"Cumhurbaşkanı",pm:"Başbakan",fin:"Maliye bakan
 /* ================= yönlendirme ================= */
 const views=$$(".view");
 let ganttReady=false;
+// her sekmenin içeriği ilk açılışında bir kez çizilir
+const LAZY={donemler:()=>renderEras(),kisiler:()=>renderPeople(),tablolar:()=>renderTables(),calis:()=>renderRQ()};
 function route(){
   let h=location.hash.slice(1)||"donemler", target=null;
   if(h.startsWith("era-")){target=h;h="donemler"}
@@ -74,6 +76,8 @@ function route(){
   views.forEach(v=>v.hidden=v.dataset.view!==h);
   $$(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===h)||a.dataset.v===h&&a.setAttribute("aria-current","page"));
   $$(".tabs a").forEach(a=>{if(a.dataset.v===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(LAZY[h]){LAZY[h](); delete LAZY[h]}
+  if(h==="donemler") drawPend();
   if(h==="cizelge"&&!ganttReady){ganttReady=true;initGantt()}
   if(h==="cizelge"&&ganttReady) requestAnimationFrame(()=>{sizeNow();fit();readout()});
   if(target){const el=document.getElementById(target); if(el) requestAnimationFrame(()=>el.scrollIntoView({block:"start"}))}
@@ -133,6 +137,37 @@ const rqOf=e=>RQ.filter(q=>q.era===e.id);
 const safeH=h=>esc(String(h||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")).replace(/&lt;(\/?)(u|b|i)&gt;/g,"<$1$2>");
 const examHtml=ex=>{let o="",lst="";for(const [l,h] of ex||[]){const t=l===1?"ul":"";if(t!==lst){if(lst)o+=`</${lst}>`;if(t)o+=`<${t}>`;lst=t} o+=l===1?`<li>${safeH(h)}</li>`:`<p${l===2?' class="num"':""}>${safeH(h)}</p>`} if(lst)o+=`</${lst}>`; return o};
 const rqHtml=(q,tag)=>`<div class="rq" lang="en"><p class="rqq"><span class="rqn">Q${q.n}</span>${tag?`<span class="rqset">Midterm ${q.set}</span>`:""}${esc(q.q)}</p><div class="rqx"><div class="rqlab">Exam answer <span lang="tr">· altı çizili ifadeler cevapta mutlaka geçmeli</span></div>${examHtml(q.exam)}${q.marks?`<p class="marks"><b>Full marks if you have:</b> ${safeH(q.marks)}</p>`:""}</div>${q.tr?`<div class="trn" lang="tr"><b>Türkçe açıklama</b><p>${esc(q.tr)}</p></div>`:""}<details class="rqf"><summary lang="tr">Kısa cevap, anahtar kelimeler${q.check?" ve slayt/kitap notu":""}</summary>${q.quick?`<p class="rqa"><b>Short answer (5 lines).</b> ${esc(q.quick)}</p>`:""}${q.keywords?.length?`<p class="kw">${q.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</p>`:""}${q.check?`<p class="note">Slide / book check: ${esc(q.check)}</p>`:""}</details></div>`;
+/* ================= makroekonomik göstergeler ================= */
+// MAK: {id, n: ad, b: ilk yıl, v: yıllık değerler (null: veri yok), u: birim (yoksa %), o: dönem özetinde öne çıkan uç, d: tanım, x: not, s: kaynak}
+const MK=Object.fromEntries(MAK.map(m=>[m.id,m])), MY0=1924, MY1=2025;
+const mkV=(m,y)=>m.v[y-m.b]??null;
+const mkN=(v,dp)=>Math.abs(v).toLocaleString("tr",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const mkF=(m,v)=>v==null?"veri yok":(v<0?"-":"")+(m.u?mkN(v,Math.abs(v)<10?2:1)+" "+m.u:"%"+mkN(v,1));
+const mkYears=e=>{const L=[];for(let y=MY0;y<=MY1;y++){const d=y+"-07-15";if(d>=e.s&&d<e.e)L.push(y)}return L};
+function mkChart(m,{y,ys=[]}={}){
+  const W=360,H=176,l=34,r=6,t=10,b=20,a=m.b,n=MY1-a+1,bw=(W-l-r)/n,vs=m.v.filter(v=>v!=null);
+  const raw=(Math.max(0,...vs)-Math.min(0,...vs))/4, p=10**Math.floor(Math.log10(raw)), st=[1,2,5,10].map(k=>k*p).find(k=>k>=raw);
+  const lo=Math.floor(Math.min(0,...vs)/st)*st, hi=Math.ceil(Math.max(0,...vs)/st)*st, Y=v=>t+(hi-v)/(hi-lo)*(H-t-b), x=yr=>l+(yr-a)*bw;
+  let s=ys.length&&ys.at(-1)>=a?`<rect x="${x(Math.max(a,ys[0]))}" y="${t}" width="${(ys.at(-1)-Math.max(a,ys[0])+1)*bw}" height="${H-t-b}" fill="#fff" fill-opacity=".1"/>`:"";
+  for(let v=lo;v<=hi+st/9;v+=st) s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<st/9?"#777":"#2c2c2c"}"/><text x="${l-5}" y="${Y(v)+3.5}" text-anchor="end">${v<0?"-":""}${mkN(v,st<1?1:0)}</text>`;
+  for(let yr=Math.ceil(a/10)*10;yr<=MY1;yr+=n>50?20:10) s+=`<text x="${x(yr)+bw/2}" y="${H-5}" text-anchor="middle">${yr}</text>`;
+  m.v.forEach((v,i)=>{const yr=a+i; if(v!=null)s+=`<rect class="${yr===y?"on":v<0?"neg":""}" x="${x(yr)+bw*.12}" y="${Math.min(Y(0),Y(v))}" width="${bw*.76}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}"/>`});
+  for(let yr=a;yr<=MY1;yr++) s+=`<rect class="hit" data-y="${yr}" x="${x(yr)}" y="${t}" width="${bw}" height="${H-t-b}"/>`;
+  const on=y??ys.findLast(k=>mkV(m,k)!=null)??MY1;
+  return `<figure class="mkc" data-m="${m.id}"><figcaption><b>${esc(m.n)}</b>${m.u?" ("+esc(m.u)+")":" (%)"} <output>${on}: ${esc(mkF(m,mkV(m,on)))}</output></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.n)}, ${a}–${MY1}. Yıllık değerler Tablolar bölümünde.">${s}</svg></figure>`;
+}
+const mkInfo=m=>`<p>${esc(m.d)}</p><p class="note">${esc(m.x)}</p><p class="note">Kaynak: ${esc(m.s)}. Sınavda ders notundaki rakamı yazın.</p>`;
+// dönem özeti: ortalama ve en uç yıl; rezervde dönemin ilk ve son yılı
+function mkSum(m,ys){const L=ys.map(y=>[y,mkV(m,y)]).filter(p=>p[1]!=null); if(!L.length)return null;
+  if(m.o==="uc")return [mkF(m,L.at(-1)[1]),L.length>1?L[0][0]+"'de "+mkF(m,L[0][1]):"",L.at(-1)[0]+" sonu"];
+  const e=L.reduce((a,p)=>(m.o==="max"?p[1]>a[1]:p[1]<a[1])?p:a); return [mkF(m,L.reduce((a,p)=>a+p[1],0)/L.length),(m.o==="max"?"en yüksek ":"en düşük ")+mkF(m,e[1])+" ("+e[0]+")","ortalama"]}
+function mkEra(e){const ys=mkYears(e); if(!ys.length)return "";
+  const T=MAK.map(m=>[m,mkSum(m,ys)]).filter(p=>p[1]); if(!T.length)return "";
+  return `<div class="mks" role="group" aria-label="Dönemin makroekonomik göstergeleri">${T.map(([m,s])=>`<button class="mkt" data-mkera="${m.id} ${e.id}"><span class="k">${esc(m.n)}, ${esc(s[2])}</span><span class="v">${esc(s[0])}</span><span class="r">${esc(s[1])}</span></button>`).join("")}</div>${ys.at(-1)<1954?`<p class="note mkn">Yıllık enflasyon serisi 1954'te başlıyor; bu dönemin fiyat artışı “Kilit sayılar”da.</p>`:""}`}
+function showMk(id,e){const m=MK[id], ys=e?mkYears(e):[], s=e&&mkSum(m,ys);
+  pdb.innerHTML=`<h3 id="pdt" class="mkh">${esc(m.n)}${e?" · "+esc(e.range):""}</h3>${s?`<p>${esc(s[2][0].toLocaleUpperCase("tr")+s[2].slice(1))}: <b>${esc(s[0])}</b>${s[1]?", "+esc(s[1]):""}.</p>`:""}${mkChart(m,{ys})}${mkInfo(m)}${e?`<table class="mini"><thead><tr><th>Yıl</th><th>${esc(m.n)}</th></tr></thead><tbody>${ys.map(y=>`<tr><td>${y}</td><td class="n">${esc(mkF(m,mkV(m,y)))}</td></tr>`).join("")}</tbody></table>`:""}<div class="jump"><button data-showkey="${m.id}${ys.at(-1)??MY1}">Çizelgede aç</button></div>`; openDialog(pd); pd.scrollTop=0}
+document.addEventListener("pointerover",ev=>{const h=ev.target.closest?.(".mkc .hit"); if(!h)return; const f=h.closest(".mkc"), m=MK[f.dataset.m]; f.querySelector("output").textContent=h.dataset.y+": "+mkF(m,mkV(m,+h.dataset.y))});
+
 function renderEras(){
   $("#eranav").innerHTML=ERAS.map(e=>`<a href="#era-${e.id}" data-id="${e.id}"><span class="dot" style="background:${e.c}"></span>${esc(e.range)}<span class="nm">${esc(e.short||e.title)}</span></a>`).join("");
   const intro=INTRO?`<article class="era intro" id="era-intro" style="--c:#cfc9bd" aria-labelledby="h-intro"><h2 id="h-intro" style="margin-top:0">${esc(INTRO.title)}</h2><p class="srcs"><span>Ders: ${esc(INTRO.week)}</span></p>${paras(String(INTRO.summary).split(/(?<=\.)\s+/).slice(0,3).join(" "))}
@@ -150,6 +185,7 @@ function renderEras(){
       ${e.lead?`<p class="lead"><b>Kısaca:</b> ${esc(e.lead)}</p>`:""}
       ${ppl.length?`<div class="who" aria-label="Bu dönemin kişileri">${ppl.map(([n,r,col])=>`<button class="pchip" data-person="${esc(baseName(n))}">${avatar(n,col)}<span><span class="n">${esc(baseName(n))}</span><span class="r">${esc(r)}</span></span></button>`).join("")}</div>`:""}
       ${e.points?.length?`<ul class="points">${e.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+      ${mkEra(e)}
       <p class="srcs">${e.week?`<span>Ders: ${esc(e.week)}</span>`:""}${e.boratav?`<span>Boratav: “${esc(e.boratav)}”</span>`:""}${e.kazgan?`<span>Kazgan: “${esc(e.kazgan)}”</span>`:""}${e.readings?.length?`<span>Okuma: ${e.readings.map(esc).join(", ")}</span>`:""}</p>
       ${evs.length?`<details><summary>Önemli olaylar <span class="cnt">${evs.length}</span></summary><div class="dbody"><ul class="evl">${evs.map(v=>`<li><span class="dt">${esc(fdx(v.d,v.f))}</span><span class="tt">${esc(v.t)}${tagHtml(v.tag)}</span>${v.x&&!v.d2?`<span class="ds">${esc(v.x)}</span>`:""}${DET[v.t]?`<details class="evd"><summary aria-label="Ayrıntı: ${esc(v.t)}">Ayrıntı</summary>${detHtml(v.t)}</details>`:""}</li>`).join("")}</ul></div></details>`:""}
       ${e.numbers?.length?`<details><summary>Kilit sayılar <span class="cnt">${e.numbers.length}</span></summary><div class="dbody"><div class="nums">${e.numbers.map(n=>`<div><div class="l">${esc(n.l)}</div><div class="v">${esc(n.v)}</div>${n.y||n.s?`<div class="s">${esc([n.y,n.s].filter(Boolean).join(" · "))}</div>`:""}</div>`).join("")}</div></div></details>`:""}
@@ -191,7 +227,8 @@ function personHtml(name){
 }
 function showPerson(name){pdb.innerHTML=personHtml(name);openDialog(pd)}
 document.addEventListener("click",ev=>{
-  const b=ev.target.closest("[data-person],[data-goera],[data-gantt],[data-rqera],[data-showkey]"); if(!b) return;
+  const b=ev.target.closest("[data-mkera],[data-person],[data-goera],[data-gantt],[data-rqera],[data-showkey]"); if(!b) return;
+  if(b.dataset.mkera){const [m,e]=b.dataset.mkera.split(" "); showMk(m,ERAS.find(x=>x.id===e)); return}
   if(b.dataset.showkey){const k=b.dataset.showkey; pd.close(); goView("cizelge",()=>show(k,true)); return}
   if(b.dataset.person) showPerson(b.dataset.person);
   else if(b.dataset.goera){pd.close();$("#search").close();location.hash="era-"+b.dataset.goera}
@@ -211,16 +248,25 @@ let sc,tl,lab,cl,det,BARS=[],selKey=null,dragMoved=false;
 let FS=1,KRR=0,EVR=0; const hh=n=>Math.round(n*FS); // ekrana sığdırma ölçeği
 const LANES=[
 {id:"ax",n:"Yıl",h:24},{id:"sys",n:"Yönetim sistemi",h:28},{id:"kr",n:"Kritik anlar",h:28},{id:"sec",n:"Genel seçimler",h:28},
-{id:"cb",n:"Padişah / Cumhurbaşkanı",h:38},{id:"gov",n:"Hükümet / Başbakan",h:40},{id:"era",n:"İktisat politikası",h:34,grp:1},
+{id:"cb",n:"Padişah / Cumhurbaşkanı",h:38},{id:"gov",n:"Hükümet / Başbakan",h:40},{id:"era",n:"İktisat politikası",h:34,grp:1},...MAK.map(m=>({id:m.id,n:m.n+(m.u?" ("+m.u+")":" (%)"),h:64,mk:m})),
 {id:"fin",n:"Maliye Bakanı",h:34},{id:"ikt",n:"İktisat Vekili (1923–49)",h:34},{id:"mb",n:"Merkez Bankası",h:34},{id:"pl",n:"Planlar",h:28},{id:"ev",n:"Ekonomi olayları",h:28}];
 // satır görünürlüğü (kullanıcı ayarı, tarayıcıda saklanır)
 const LSget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
-let HID=new Set(LSget("tl.hid",[])); try{localStorage.removeItem("tl.lm")}catch{}
+let HID=new Set(LSget("tl.hid",[]));
+// ilk ziyarette dört gösterge kapalı başlar: çizelge tek ekrana sığsın (Satırlar menüsünden açılır)
+if(!LSget("tl.mk",0)){MAK.slice(2).forEach(m=>HID.add(m.id)); try{localStorage.setItem("tl.mk","1");localStorage.setItem("tl.hid",JSON.stringify([...HID]))}catch{}} try{localStorage.removeItem("tl.lm")}catch{}
 const saveTL=()=>{try{localStorage.setItem("tl.hid",JSON.stringify([...HID]));localStorage.setItem("tl.ord",JSON.stringify(ORD))}catch{}};
 let ORD=LSget("tl.ord",[]); // kullanıcının satır sırası (Yıl satırı hep en üstte)
 const ORDERED=()=>{const ix=id=>{const i=ORD.indexOf(id);return i<0?1e3+LANES.findIndex(L=>L.id===id):i}; return [LANES[0],...LANES.slice(1).sort((a,b)=>ix(a.id)-ix(b.id))]};
 const VIS=()=>ORDERED().filter(L=>L.id==="ax"||!HID.has(L.id));
-const LANEOF={gov:"gov",ot:"gov",fin:"fin",ikt:"ikt",mb:"mb",cb:"cb",sul:"cb",sys:"sys",kr:"kr",sec:"sec",era:"era",pl:"pl",ev:"ev",eo:"ev"};
+const LANEOF={gov:"gov",ot:"gov",fin:"fin",ikt:"ikt",mb:"mb",cb:"cb",sul:"cb",sys:"sys",kr:"kr",sec:"sec",era:"era",pl:"pl",ev:"ev",eo:"ev",...Object.fromEntries(MAK.map(m=>[m.id,m.id]))};
+// gösterge satırı: çizgi grafik (genişliği yakınlaştırmayla kendiliğinden esner) + yıl hücreleri; anahtar = göstergenin kimliği + yıl (enf1977)
+function mkLane(m,H){const vs=m.v.filter(v=>v!=null), hi=Math.max(...vs), lo=Math.min(...vs), lb=pxy>=34, t=lb?19:6, k=(H-t-6)/(hi-lo), Y=v=>+(t+(hi-v)*k).toFixed(1), n=m.v.length, z=Y(Math.max(lo,Math.min(hi,0)));
+  let d="", a="", run=[]; const flush=()=>{if(run.length){const p=run.map(q=>q.join(",")).join("L"); d+="M"+p+(run.length<2?"h.01":""); a+=`M${run[0][0]},${z}L${p}L${run.at(-1)[0]},${z}Z`} run=[]};
+  m.v.forEach((v,i)=>{v==null?flush():run.push([i+.5,Y(v)])}); flush();
+  let s=`<svg class="mg" viewBox="0 0 ${n} ${H}" preserveAspectRatio="none" aria-hidden="true" style="left:${LX(yrs(Date.UTC(m.b,0,1)))};width:calc(var(--z)*${n}px);height:${H}px"><defs><linearGradient id="mg-${m.id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${H}"><stop offset="${z/H}" stop-color="#d8d0c0"/><stop offset="${z/H}" stop-color="${lo<0?"#ef5350":"#d8d0c0"}"/></linearGradient></defs><path d="${a}" fill="url(#mg-${m.id})" fill-opacity=".2"/>${lo<0?`<path d="M0,${z}H${n}" stroke="#666"/>`:""}<path d="${d}" fill="none" stroke="url(#mg-${m.id})" stroke-width="2"/></svg>`;
+  for(let y=MY0;y<=MY1;y++){const v=mkV(m,y); s+=`<div class="my${selKey===m.id+y?" sel":""}" data-k="${m.id}${y}" title="${y} · ${esc(m.n)}: ${esc(mkF(m,v))}" style="left:${LX(yrs(Date.UTC(y,0,1)))}">${v==null||pxy<18?"":`${lb?`<b>${v<0?"-":""}${mkN(v,Math.abs(v)<10?1:0)}</b>`:""}<i${v<0?' class="neg"':""} style="top:${Y(v)}px"></i>`}</div>`}
+  return s}
 function bar(ya,yb,top,h,col,txt,key,title,opt={}){
   const wy=Math.max(0,yb-ya), w=Math.max(3,wy*pxy), d=opt.person?h-6:0, ps=opt.parties||[];
   const aw=opt.person?d+5:0, lw=ps.length*24;
@@ -249,13 +295,13 @@ function rows(list,si,ei){const ends=[];return list.map(r=>{let k=ends.findIndex
 const EVg=EV.filter(v=>v[5]!=="d"), Kg=K;
 // 1923 öncesi olaylar dönem içeriğinden
 const EVO=ERAS.filter(e=>e.s<"1923-01-01").flatMap(e=>(e.events||[]).map(v=>{const d=v[0].length===4?v[0]+"-01-01":v[0].length===7?v[0]+"-01":v[0];return [d,v[1],v[2],v[3]||(v[0].length===4?"y":v[0].length===7?"m":""),v[4]||"",e.id]})).filter(v=>v[0]<"1923-10-29").sort((a,b)=>a[0]<b[0]?-1:1);
-function render(){
-  BARS=[]; tl.style.setProperty("--z",pxy); tl.style.width=`calc(${2*PAD}px + var(--z)*${yrs(T1).toFixed(4)}px)`;
-  let html="";
+function build(){
+  BARS=[]; let html="";
   for(const L of VIS()){let s="";
     if(L.id==="ax"){const step=pxy>=40?1:pxy>=24?2:pxy>=11?5:10; for(let y=Y0;y<=2026;y++){if(y%step&&y%10)continue; s+=`<div class="tick${y%10===0?" dec":""}" style="left:${LX(yrs(Date.UTC(y,0,1)))}">${y}</div>`}}
     if(L.id==="sys"){L.h=hh(28); SYS.forEach((x,i)=>{s+=bar(Yy(x[1]),Yy(x[2]),3,L.h-6,x[3],x[0],"sys"+i,x[0],{alts:[x[0].replace(/ \(.*\)/,""),x[0].split(" ")[0]]})})}
     if(L.id==="era"){L.h=hh(34); ERAS_T.forEach((e,i)=>{s+=bar(Yy(e.s),Yy(e.e),4,L.h-8,e.c,e.range+" · "+e.view,"era"+i,e.range+" "+e.view,{alts:[e.view,e.short||e.range,e.range]})})}
+    if(L.mk){L.h=Math.max(52,hh(64)); s+=mkLane(L.mk,L.h)}
     if(L.id==="kr"){const [m,n]=stackMarkers(Kg.map(k=>[Yy(k[0]),k[1],KC[k[2]],"kr"+K.indexOf(k),fd(k[0])+" "+k[1]]),hh(20),3,KRR||(innerWidth<700?3:2)); s+=m; L.h=n*hh(20)+6}
     if(L.id==="sec"){const [m,n]=stackMarkers(SEC.map((e,i)=>[Yy(e[0]),(e[3]?"CB seçimi ":"")+e[0].slice(0,4)+" · "+(e[3]?(e[4]||"Erdoğan"):P[e[1]].n),P[e[1]].c,"sec"+i,fd(e[0])+" seçimi"]),hh(20),3,1); s+=m; L.h=n*hh(20)+6}
     if(L.id==="cb"){L.h=hh(38); SUL.forEach((x,i)=>{if(x[2]>"1838")s+=bar(Yy(x[1]),Yy(x[2]),4,L.h-8,SULC,x[0],"sul"+i,"Padişah "+x[0],{person:x[0],alts:[x[0].split(" ").slice(-1)[0]]})}); C.forEach((c,i)=>{s+=bar(Yy(c[1]),Yy(c[2]),4,L.h-8,P[c[3]].c,c[0],"cb"+i,c[0],{person:c[0],parties:[c[3]],alts:[baseName(c[0]),baseName(c[0]).split(" ").pop()]})})}
@@ -269,14 +315,19 @@ function render(){
     html+=`<div class="lane${L.grp?" grp":""}${L.id==="ax"?" ax":""}" data-l="${L.id}"${L.id==="ax"?' title="Sağa sürükle: zamanı genişlet · sola sürükle: sıkıştır"':""} style="height:${L.h}px">${s}</div>`;
   }
   SYS.slice(1).forEach(x=>{html+=`<div class="vl${x[1]==="2018-07-09"?" strong":""}" style="left:${LX(Yy(x[1]))}" title="${esc(x[0])}"></div>`});
-  tl.innerHTML=html;
+  return html;
+}
+let tlHtml="", labHtml="";
+function render(html=build()){
+  tl.style.setProperty("--z",pxy); tl.style.width=`calc(${2*PAD}px + var(--z)*${yrs(T1).toFixed(4)}px)`;
+  if(html!==tlHtml) tl.innerHTML=tlHtml=html;
   const byK={}; tl.querySelectorAll(".it").forEach(el=>byK[el.dataset.k]=el);
   BARS=BARS.filter(b=>b[3]).map(([k,ya,wy,cw])=>[byK[k].firstElementChild,ya,wy,cw]);
-  lab.innerHTML=VIS().map(l=>`<div class="${l.grp?"grp":""}${l.id==="ax"?" ax":""}" data-l="${l.id}" style="height:${l.h}px">${l.n}</div>`).join("");
+  const lh=VIS().map(l=>`<div class="${l.grp?"grp":""}${l.id==="ax"?" ax":""}" data-l="${l.id}" style="height:${l.h}px">${l.n}</div>`).join(""); if(lh!==labHtml) lab.innerHTML=labHtml=lh;
   readout();
 }
-function stick(){const sl=sc.scrollLeft; for(const [inn,ya,wy,cw] of BARS){const x=PAD+ya*pxy,w=wy*pxy; if(x<sl&&x+w>sl){inn.style.transform=`translateX(${Math.max(0,Math.min(sl-x,w-cw))}px)`;inn.dataset.m=1} else if(inn.dataset.m){inn.style.transform="";delete inn.dataset.m}}}
-function setc(id,txt){const el=document.getElementById(id); el.textContent=txt; el.title=txt}
+function stick(sl){for(const [inn,ya,wy,cw] of BARS){const x=PAD+ya*pxy,w=wy*pxy; if(x<sl&&x+w>sl){inn.style.transform=`translateX(${Math.max(0,Math.min(sl-x,w-cw))}px)`;inn.dataset.m=1} else if(inn.dataset.m){inn.style.transform="";delete inn.dataset.m}}}
+function setc(id,txt){const el=document.getElementById(id); if(el.title===txt)return; el.textContent=txt; el.title=txt}
 function fillNow(d){
   const cb=at(C,1,2,d), su=at(SUL,1,2,d), g0=at(G,2,3,d), g=g0&&!isCBS(g0)?g0:null, f=at(F,1,2,d), e=eraOf(d), mb=at(MB,1,2,d), sy=at(SYS,1,2,d);
   setc("n0",MON[+d.slice(5,7)-1]+" "+d.slice(0,4)); $("#n1k").textContent=su&&!cb?"Padişah":"Cumhurbaşkanı"; setc("n1",cb?cb[0]:su?su[0]:"–");
@@ -293,15 +344,21 @@ function fit(){
   const tries=[[1,0,0],[1,1,2],[.92,1,2],[.86,1,2],[.8,1,2],[.8,1,1],[.74,1,1],[.68,1,1]];
   const wide=innerWidth>=640&&innerHeight>=520;
   const avail=innerHeight-(sc.getBoundingClientRect().top+scrollY)-10;
-  for(const [f,k,e] of (wide?tries:[tries[0]])){FS=f;KRR=k;EVR=e; render(); if(VIS().reduce((a,L)=>a+L.h+1,0)<=avail)break}
+  let html; for(const [f,k,e] of (wide?tries:[tries[0]])){FS=f;KRR=k;EVR=e; html=build(); if(VIS().reduce((a,L)=>a+L.h+1,0)<=avail)break}
+  render(html);
   tl.style.setProperty("--fs",FS);
 }
-function sizeNow(){const box=$("#now"); if(!box.offsetParent)return; box.style.height="auto"; const pts=new Set([...G.map(g=>g[2]),...F.map(f=>f[1]),...MB.map(m=>m[1]),...IV.map(m=>m[1]),...C.map(c=>c[1]),...SUL.map(x=>x[1]),...SYS.map(x=>x[1]),...OTT.map(x=>x[1])]);
-  let mx=0; for(const d of pts){if(d>TODAY||d<"1838-01-01")continue; fillNow(d); mx=Math.max(mx,box.offsetHeight)} box.style.height=mx+"px"}
-function readout(){if(!sc)return; stick(); ovUpdate(); const r=sc.getBoundingClientRect(), wr=sc.parentElement.getBoundingClientRect(); cl.style.left=(r.left-wr.left+r.width/2)+"px";
-  let t=T0+((sc.scrollLeft+r.width/2-PAD)/pxy)*31556952000; t=Math.max(T0,Math.min(t,ms(TODAY)-864e5)); fillNow(new Date(t).toISOString().slice(0,10))}
+let nowKey="";
+function sizeNow(){const box=$("#now"); if(!box.offsetParent)return; const key=[box.offsetWidth,innerWidth,box.className].join(); if(key===nowKey)return; nowKey=key; box.style.height="auto";
+  // yüksekliği değiştirebilecek hücreler: görünenler; geniş ekranda değerler tek satır olduğu için yalnız etiketler
+  const cells=[...box.querySelectorAll(innerWidth>900?".k":".k,.v")].filter(x=>x.offsetParent&&x.id!=="n0"); const pts=new Set([...G.map(g=>g[2]),...F.map(f=>f[1]),...MB.map(m=>m[1]),...IV.map(m=>m[1]),...C.map(c=>c[1]),...SUL.map(x=>x[1]),...SYS.map(x=>x[1]),...OTT.map(x=>x[1])]);
+  const tmp=document.createElement("div"), seen=new Set(); tmp.style.cssText=`position:absolute;visibility:hidden;width:${box.offsetWidth}px`;
+  for(const d of pts){if(d>TODAY||d<"1838-01-01")continue; fillNow(d); const s=cells.map(x=>x.textContent).join("|"); if(seen.has(s))continue; seen.add(s); tmp.append(box.cloneNode(true))}
+  box.after(tmp); const mx=Math.max(...[...tmp.children].map(x=>x.offsetHeight)); tmp.remove(); box.style.height=mx+"px"}
+function readout(){if(!sc)return; const sl=sc.scrollLeft, cw=sc.clientWidth, r=sc.getBoundingClientRect(), wr=sc.parentElement.getBoundingClientRect(); stick(sl); ovUpdate(sl,cw); cl.style.left=(r.left-wr.left+r.width/2)+"px";
+  let t=T0+((sl+r.width/2-PAD)/pxy)*31556952000; t=Math.max(T0,Math.min(t,ms(TODAY)-864e5)); fillNow(new Date(t).toISOString().slice(0,10))}
 let ov,ovw,zoomAt=()=>{}; const TOT=yrs(T1);
-function ovUpdate(){const tw=TOT*pxy; ovw.style.left=Math.max(0,(sc.scrollLeft-PAD)/tw*100)+"%"; ovw.style.width=Math.min(100,sc.clientWidth/tw*100)+"%"}
+function ovUpdate(sl,cw){const tw=TOT*pxy; ovw.style.left=Math.max(0,(sl-PAD)/tw*100)+"%"; ovw.style.width=Math.min(100,cw/tw*100)+"%"}
 function go(left){const far=Math.abs(left-sc.scrollLeft)>sc.clientWidth*2.5; sc.scrollTo({left,behavior:far?"auto":"smooth"})}
 function govLine(g){return g[0]+". "+(isCBS(g)?"Kabine (CB "+esc(g[1].split(" ").pop())+")":esc(g[1]))}
 const pbtn=(n,col)=>`<button class="pchip" data-person="${esc(baseName(n))}">${avatar(n,col)}<span><span class="n">${esc(baseName(n))}</span></span></button>`;
@@ -339,6 +396,8 @@ function show(key,scroll){
     h=`<h3><span class="sw" style="background:${KC[k[2]]};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(k[1])}</h3><div class="meta">${fd(k[0])} · ${KN[k[2]]}</div><p>${esc(k[3])}</p>${detHtml(k[1])}<p><b>O gün:</b> CB ${cb?esc(cb[0]):"—"} · Hükümet ${g?govLine(g):"—"}</p>`}
   if(t==="ev"){const v=EV[i]; const g=at(G,2,3,v[0]);
     h=`<h3><span class="sw" style="background:${v[4]==="kriz"?"#ef5350":EVC};width:18px;height:18px;transform:rotate(45deg)"></span>${esc(v[1])}</h3><div class="meta">${fdx(v[0],v[3])}${g?" · Hükümet: "+govLine(g):""} · ${esc(eraOf(v[0]).range)} dönemi</div><p>${esc(v[2])}</p>${detHtml(v[1])}`}
+  if(MK[t]){const m=MK[t], y=i, g=at(G,2,3,y+"-07-15"), e=eraOf(y+"-07-15");
+    h=`<h3>${y} · Göstergeler</h3><div class="meta">${g?"Hükümet: "+govLine(g)+" · ":""}${esc(e.range)} dönemi</div><div class="mks">${MAK.map(k=>`<button class="mkt" data-mk="${k.id}" aria-pressed="${k===m}"><span class="k">${esc(k.n)}</span><span class="v${mkV(k,y)==null?" yok":""}">${esc(mkF(k,mkV(k,y)))}</span></button>`).join("")}</div>${mkChart(m,{y})}${mkInfo(m)}<div class="jump">${HID.has(m.id)?`<button data-showkey="${key}">${esc(m.n)} satırını çizelgede göster</button>`:""}${y>MY0?`<button data-mky="${y-1}">‹ ${y-1}</button>`:""}${y<MY1?`<button data-mky="${y+1}">${y+1} ›</button>`:""}<button data-goera="${e.id}">Döneme git</button></div>`}
   if(t==="mb"){const m=MB[i]; const gs=G.filter(g=>overl(g[2],g[3],m[1],m[2]));
     h=`<h3>${avatar(m[0],MBC)}${esc(mbTitle(m[1]))} · ${esc(m[0])}</h3><div class="meta">${fd(m[1])} – ${fdEnd(m[2])} · ${dur(m[1],m[2])}</div><p><b>Bu dönemdeki hükümetler:</b> ${gs.map(govLine).join(", ")||"—"}</p>
     <p class="note">${m[1]>="2001-04-25"?"2001'den beri Merkez Bankası kanunen bağımsızdır; temel amacı fiyat istikrarıdır.":m[1]>="1970-01-14"?"1211 sayılı Kanun (1970) dönemi; banka kamu açıklarının finansmanında da kullanıldı.":"1715 sayılı Kanun (1930) dönemi; kur hükümetçe belirleniyordu."}</p><div class="who">${pbtn(m[0],MBC)}</div>`}
@@ -404,6 +463,10 @@ function initGantt(){
   ov.addEventListener("pointerdown",e=>{ovDrag=true;ov.setPointerCapture(e.pointerId);ovJump(e)});
   ov.addEventListener("pointermove",e=>{if(ovDrag)ovJump(e)}); ov.addEventListener("pointerup",()=>{ovDrag=false});
   tl.addEventListener("click",ev=>{if(dragMoved){dragMoved=false;return} const el=ev.target.closest("[data-k]"); if(el) show(el.dataset.k,false)});
+  // gösterge panelinde: göstergeyi ya da yılı değiştir, odağı koru
+  det.addEventListener("click",e=>{const b=e.target.closest("[data-mk],[data-mky],.mkc .hit"); if(!b)return; const d=b.dataset, top=det.scrollTop;
+    const id=selKey.replace(/\d+$/,""), y=selKey.match(/\d+$/)[0]; if(d.mk)show(d.mk+y,false); else show(id+(d.mky||d.y),!HID.has(id));
+    det.scrollTop=top; det.querySelector(d.mk?`[data-mk="${d.mk}"]`:d.mky?`[data-mky="${+d.mky+(b.textContent.includes("›")?1:-1)}"]`:".dclose")?.focus({preventScroll:true})});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!det.hidden&&!document.querySelector("dialog[open]"))closeDet()});
   // telefonda alt pencere: üstteki tutamaçtan (başlık şeridinden) aşağı çekince kapanır
   let sh=null;
@@ -431,11 +494,11 @@ function initGantt(){
   sc.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0){md={x:e.clientX,sl:sc.scrollLeft};dragMoved=false}});
   addEventListener("pointermove",e=>{if(md){const dx=e.clientX-md.x;if(Math.abs(dx)>4)dragMoved=true;if(dragMoved)sc.scrollLeft=md.sl-dx}}); addEventListener("pointerup",()=>{md=null});
   $("#b1838").onclick=()=>go(Math.max(0,PAD-24)); $("#b1923").onclick=()=>go(X("1923-10-29")-sc.clientWidth/2); $("#bnow").onclick=()=>go(X(TODAY)-sc.clientWidth/2); $("#bfit").onclick=()=>{pxy=Math.max(ZMIN,(sc.clientWidth-48)/yrs(T1)); render(); sc.scrollLeft=X("1932-01-01")-sc.clientWidth/2; readout()};
-  sc.addEventListener("scroll",()=>requestAnimationFrame(readout),{passive:true});
+  let roR=0; sc.addEventListener("scroll",()=>{roR||=requestAnimationFrame(()=>{roR=0;readout()})},{passive:true});
   let rsT=0; addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{sizeNow();const mid=(sc.scrollLeft+sc.clientWidth/2-PAD)/pxy;fit();sc.scrollLeft=PAD+mid*pxy-sc.clientWidth/2;readout()},150)});
   addEventListener("keydown",e=>{if($("#v-cizelge").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; if(e.key==="ArrowRight")sc.scrollBy({left:sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="ArrowLeft")sc.scrollBy({left:-sc.clientWidth*.6,behavior:"smooth"}); if(e.key==="+"||e.key==="=")zoomTo(pxy*1.5,sc.clientWidth/2); if(e.key==="-")zoomTo(pxy/1.5,sc.clientWidth/2)});
   // yardım
-  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın, ⠿ tutamacından sürükleyerek sırasını değiştirin; bu seçimler tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
+  $("#helpbody").innerHTML=`<p><b>Kullanım:</b> sürükleyin veya tekerlekle kaydırın. Zamanı sıkıştırmak ya da genişletmek için Yıl satırında sola/sağa sürükleyin; Ctrl + tekerlek, +/− düğmeleri veya üstteki renkli şeritte beyaz pencerenin kenarlarını sürüklemek de olur. "Satırlar" menüsünden istediğiniz satırı kapatın, ⠿ tutamacından sürükleyerek sırasını değiştirin; bu seçimler tarayıcıda saklanır.</p><p><b>Yönetim sistemi:</b> tek parti, çok partili parlamenter sistem, askerî yönetimler ve 9 Temmuz 2018'den itibaren Cumhurbaşkanlığı Hükümet Sistemi; değişim tarihleri kesikli dikey çizgiyle, 2018 turuncu çizgiyle işaretli.</p><p><b>Padişah / Cumhurbaşkanı:</b> 1922'ye kadar padişahlar (koyu kırmızı), 1923'ten itibaren cumhurbaşkanları.</p><p><b>Hükümet / Başbakan:</b> 1–65. hükümetler. 9 Temmuz 2018'de başbakanlık kaldırıldığı için şerit o tarihten sonra boştur. Küçük beyaz kutular partilerdir (BĞM: bağımsız, ASK: askerî yönetim).</p><p><b>İktisat politikası:</b> renk dönemin devlet–piyasa eksenindeki yerini gösterir: amber devlet öncülüğü ve içe dönüklük, mavi piyasa ve dışa açıklık.</p><p><b>Göstergeler:</b> 1924–2025 arasında enflasyon, büyüme, bütçe dengesi, cari denge, döviz rezervi ve işsizlik; her biri ayrı bir satırdır, "Satırlar" menüsünden açılır, kapatılır ve taşınır. Çizginin kırmızı bölümü eksi değerdir. Bir yıla basınca o yılın bütün göstergeleri açılır.</p><p><b>Merkez Bankası:</b> 1931'den bu yana genel müdür ve başkanlar; aradaki boşluklarda vekâleten yönetim.</p>
     <div class="leg">${ERAS_T.map(e=>`<div><span class="sw" style="background:${e.c}"></span><span><b>${esc(e.range)}</b> ${esc(e.view)}</span></div>`).join("")}${Object.entries(KC).map(([k,c])=>`<div><span class="sw" style="background:${c};transform:rotate(45deg)"></span><span>${KN[k]}</span></div>`).join("")}<div><span class="sw" style="background:${EVC};transform:rotate(45deg)"></span><span>Ekonomi olayı (kırmızı: kriz)</span></div><div><span class="sw" style="background:#a33"></span><span>Sanayi planı (1930'lar)</span></div><div><span class="sw" style="background:#6c3fb0"></span><span>Kalkınma planı (1963'ten)</span></div></div>`;
   initRows();
   sizeNow(); fit(); sc.scrollLeft=Math.max(0,X("1923-10-29")-sc.clientWidth/2); readout();
@@ -468,6 +531,7 @@ function renderTables(){
     T("tM","Merkez Bankası genel müdürleri ve başkanları",["No","Ad","Unvan","Başlangıç","Bitiş","Süre"],MB.map((m,i)=>`<tr data-r="mb${i}"><td class="n">${i+1}</td><td>${esc(m[0])}</td><td>${esc(mbTitle(m[1]))}</td><td class="n">${fd(m[1])}</td><td class="n">${fdEnd(m[2])}</td><td class="n">${dur(m[1],m[2])}</td></tr>`).join(""),"1931–1970 arasında unvan Genel Müdür; 1211 sayılı Kanun'dan (1970) sonra Başkan. Boşluklarda banka vekâleten yönetildi. 25 Nisan 2001'de (4651 sayılı Kanun) Merkez Bankası'na araç bağımsızlığı ve fiyat istikrarı temel amacı verildi.")+
     T("tP","Kalkınma ve sanayi planları",["Plan","Dönem","Özet"],PL.map((p,i)=>`<tr data-r="pl${i}"><td>${esc(p[0])}</td><td class="n">${p[1].slice(0,4)}–${p[2].slice(0,4)}</td><td>${esc(p[3])}</td></tr>`).join(""))+
     T("tK","Kronoloji (1838–2026)",["Tarih","Olay","Tür","Açıklama"],krono.map(r=>`<tr data-r="${r[4]}"><td class="n">${fdx(r[0],r[5])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join(""))+
+    T("tMak","Makroekonomik göstergeler (1924–2025)",["Yıl",...MAK.map(m=>esc(m.n)+(m.u?" ("+esc(m.u)+")":""))],Array.from({length:MY1-MY0+1},(_,i)=>MY1-i).map(y=>`<tr data-r="enf${y}"><td class="n">${y}</td>${MAK.map(m=>`<td class="n">${mkV(m,y)==null?"–":esc(mkF(m,mkV(m,y)).replace(" "+m.u,""))}</td>`).join("")}</tr>`).join(""),"Kaynaklar: "+MAK.map(m=>esc(m.n)+": "+esc(m.s)).join(" · ")+".")+
     `<details><summary>Kavramlar sözlüğü</summary><div class="dbody"><dl class="terms">${allTerms().map(t=>`<dt>${esc(t.t)}</dt><dd>${esc(t.d)}${t.era?` <span class="note">(${esc(t.era)})</span>`:""}</dd>`).join("")}</dl></div></details>`;
   $("#tables").addEventListener("click",e=>{const tr=e.target.closest("tr[data-r]"); if(!tr)return; const k=tr.dataset.r; if(k.startsWith("ev")&&EV[+k.slice(2)][0]<"1923"){location.hash="era-"+eraOf(EV[+k.slice(2)][0]).id;return} goView("cizelge",()=>{show(k,true);$("#v-cizelge").scrollIntoView()})});
 }
@@ -496,6 +560,7 @@ K.forEach((k,i)=>IDX.push({l:k[1]+" ("+k[0].slice(0,4)+")",k:KN[k[2]],go:()=>goV
 ERAS.forEach(e=>(e.events||[]).forEach(v=>IDX.push({l:v[1]+" ("+v[0].slice(0,4)+")",k:"Olay · "+e.range,go:()=>location.hash="era-"+e.id})));
 SEC.forEach((e,i)=>IDX.push({l:(e[3]?"Cumhurbaşkanlığı seçimi ":"Genel seçim ")+fd(e[0]),k:"Seçim",go:()=>goView("cizelge",()=>show("sec"+i,true))}));
 PL.forEach((p,i)=>IDX.push({l:p[0]+" ("+p[1].slice(0,4)+"–"+p[2].slice(0,4)+")",k:"Plan",go:()=>goView("cizelge",()=>show("pl"+i,true))}));
+MAK.forEach(m=>IDX.push({l:m.n+" ("+m.b+"–"+MY1+")",k:"Makroekonomik gösterge",go:()=>showMk(m.id)}));
 let TERMIDX=null;
 const sd=$("#search"), q=$("#q"), res=$("#res");
 $("#openSearch").onclick=()=>{openDialog(sd);q.value="";res.innerHTML=`<p class="e">Örnek: "Özal", "devalüasyon", "1958", "ithal ikamesi".</p>`;q.focus()};
@@ -509,7 +574,7 @@ res.addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=res.querySelector("button[data-i]"); if(b) b.click()}});
 
 /* ================= başlat ================= */
-drawPend(); addEventListener("resize",()=>{clearTimeout(drawPend.t);drawPend.t=setTimeout(drawPend,200)}); renderEras(); renderPeople(); renderTables(); renderRQ();
+addEventListener("resize",()=>{clearTimeout(drawPend.t);drawPend.t=setTimeout(()=>{if(!$("#v-donemler").hidden)drawPend()},200)});
 $("#stamp").textContent=`Son güncelleme: ${fd(TODAY)}.`;
 route();
 }

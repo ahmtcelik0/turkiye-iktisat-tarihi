@@ -1,3 +1,6 @@
 # Arama motorları bu siteyi dizine almasın; dizinde yalnızca celik.dev olsun
 /*
   X-Robots-Tag: noindex
+# Fotoğraf ve logolar seyrek değişir: bir hafta tarayıcıda kalsın
+/img/*
+  Cache-Control: public, max-age=604800
