@@ -10,13 +10,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap">
-<link rel="stylesheet" href="style.css?v=1798406537">
+<link rel="stylesheet" href="style.css?v=1798414248">
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
 <header class="top">
   <a class="brand" href="#donemler"><span class="b1">Türkiye İktisat Tarihi</span><span class="b2">1838–2026</span></a>
+  <div class="tools">
   <button class="ico" id="openSearch" aria-label="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Ara</span></button>
+  <button class="ico" id="topmini" aria-expanded="true" aria-label="Üst paneli küçült" title="Üst paneli küçült"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+  </div>
 </header>
 
 <nav class="tabs" aria-label="Bölümler">
@@ -51,17 +54,19 @@
     <h2>Çizelge: kim, ne zaman, hangi politika?</h2>
     <p class="note">Sürükleyerek kaydırın; Yıl satırında sola/sağa sürükleyince zaman sıkışır/genişler. Kırmızı çizgi ortadaki tarih.</p>
   </div>
-  <div class="bar">
+  <div class="barw"><div class="bar">
     <button id="zo" aria-label="Uzaklaştır">−</button>
     <button id="zi" aria-label="Yakınlaştır">+</button>
     <select id="era" aria-label="Döneme git"><option value="">Döneme git</option></select>
+    <div class="jumps" role="group" aria-label="Tarihe git">
     <button id="b1838">1838</button>
     <button id="b1923">1923</button>
     <button id="bnow">Bugün</button>
     <button id="bfit" title="1838–2026 tek ekranda">Tümü</button>
+    </div>
     <details class="rowsdd" id="rowsdd"><summary id="brows" role="button">Satırlar <span class="cnt"></span></summary><div class="rowsmenu" id="rowsmenu" role="group" aria-label="Gösterilecek satırlar"></div></details>
     <span class="hint">Yıl satırında sürükle: zamanı sıkıştır/genişlet</span>
-  </div>
+  </div></div>
   <div id="now">
     <div class="d"><div class="k">Tarih</div><div class="v" id="n0">–</div></div>
     <div><div class="k" id="n1k">Cumhurbaşkanı</div><div class="v" id="n1">–</div></div>
@@ -122,6 +127,7 @@
 
 <footer class="foot">
   <p>Kaynaklar: Ders notları (Hafta 1–10), Boratav <i>Türkiye İktisat Tarihi 1908–2015</i>, Kazgan <i>Tanzimat'tan 21. Yüzyıla Türkiye Ekonomisi</i>, Kepenek, Pamuk; hükümet, bakan ve başkan tarihleri Türkçe ve İngilizce Vikipedi listeleriyle karşılaştırıldı. Fotoğraf ve logolar Wikimedia Commons, Vikipedi ve Hazine ve Maliye Bakanlığı sitesinden alındı; kişi ve parti kartlarında Vikipedi bağlantısı var. Sınavda hocanın slaytlarındaki yıllar ve ifadeler esastır.</p>
+  <p>Makroekonomik göstergeler TÜİK, TCMB, Strateji ve Bütçe Başkanlığı, Dünya Bankası, IMF, SEEMHN ve Maddison Projesi verileridir: <a href="#tablolar" id="kayac">göstergelerin kaynakları</a>.</p>
   <p id="stamp"></p>
 </footer>
 </main>
@@ -138,7 +144,7 @@
   <div id="pdb"></div>
 </dialog>
 
-<script src="data.js?v=1798406537"></script>
-<script src="app.js?v=1798406537"></script>
+<script src="data.js?v=1798414248"></script>
+<script src="app.js?v=1798414248"></script>
 </body>
 </html>

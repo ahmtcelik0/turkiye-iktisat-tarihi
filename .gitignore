@@ -1,6 +1,10 @@
 .wrangler/
 node_modules/
 .claude/
+.playwright-mcp/
+__pycache__/
+data.js.yeni
+.env*
 
 # Serbest lisansı ya da kaynak kaydı olmayan görseller: sitede var, herkese açık depoda yok
 img/people/adnan-baser-kafaoglu.jpg

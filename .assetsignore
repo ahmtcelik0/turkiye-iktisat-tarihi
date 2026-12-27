@@ -7,3 +7,10 @@ bump.sh
 README.md
 .claude
 GORSELLER.md
+guncelle.py
+GUNCELLEME.md
+veri
+__pycache__
+.playwright-mcp
+data.js.yeni
+.env*
