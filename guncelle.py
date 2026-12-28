@@ -76,6 +76,7 @@ EVDS = "https://evds3.tcmb.gov.tr/"
 OSMK = "Güneydoğu Avrupa merkez bankaları ortak veri cildi (SEEMHN), Tunçer ve Pamuk"
 TURK = "SEEMHN, TCMB'den Görmez ve Yiğit"
 
+# log: 1 ise logaritmik ölçek seçeneği sunulur ve onunla açılır
 # id, n: ad, u: birim (yoksa %), ul: satır adındaki birim, o: dönem özetinde öne çıkan uç, dp: ondalık,
 # bas: canlı kaynağın ilk yılı, cek: canlı kaynak, kop: ölçümün değiştiği yıllar, d: tanım, x: not, k: [yıllar, kurum, tablo, bağlantı]
 GOSTERGELER = [
@@ -91,7 +92,7 @@ GOSTERGELER = [
   k=[["1924–1960", "TÜİK, Strateji ve Bütçe Başkanlığı üzerinden", "Tablo 1.10, GSYH büyüme hızları", SBB], ["1961–", "Dünya Bankası", "NY.GDP.MKTP.KD.ZG", DBL % "NY.GDP.MKTP.KD.ZG"]]),
  dict(id="kur", n="Dolar kuru", u="TL", o="uc", dp=None, log=1, bas=1950, cek=lambda: {y: v * 1e6 for y, v in evds("TP.DK.USD.A.YTL", "avg", 1950).items()},
   d="Bir ABD dolarının yıllık ortalama fiyatı.",
-  x="2005'te paradan altı sıfır atıldı. 2004 ve öncesi eski lirayla yazılır; grafikte bütün yıllar aynı birime çevrilmiştir. Ölçek logaritmiktir: her ana çizgi bir öncekinin yüz katıdır, yoksa 1980 öncesi düz bir çizgi görünürdü. 1948 ve 1949 için yıllık değer bulunamadı.",
+  x="2005'te paradan altı sıfır atıldı. 2004 ve öncesi eski lirayla yazılır; grafikte bütün yıllar aynı birime çevrilmiştir. 1948 ve 1949 için yıllık değer bulunamadı.",
   k=[["1923–1947", TURK, "Tablo TR3, döviz kurları", TUR], ["1950–", "TCMB EVDS", "TP.DK.USD.A.YTL, döviz alış, yıllık ortalama", EVDS]]),
  dict(id="iss", n="İşsizlik", o="max", dp=1, bas=1988, cek=lambda: db("SL.UEM.TOTL.NE.ZS"), kop=[1988],
   d="İş arayıp bulamayanların işgücüne oranı.",
@@ -129,11 +130,11 @@ GOSTERGELER = [
   d="İhracat gelirinin ithalat faturasının yüzde kaçını karşıladığı. 100'ün altı dış ticaret açığı, üstü fazla demektir.",
   x="1914–22 için veri yok. 1913'e kadarki değerler imparatorluk sınırlarına aittir.",
   k=[["1838–1913", OSMK, "Tablo OE6, ihracat ve ithalat", OSM], ["1923–", "TÜİK ve Dünya Bankası", "Bu sitedeki ihracat ve ithalat satırlarından hesaplandı", TUIK]]),
- dict(id="ihr", n="İhracat", u="mlr $", o="uc", dp=3, bas=2013, cek=lambda: db("TX.VAL.MRCH.CD.WT", 1e9), kop=[2013],
+ dict(id="ihr", n="İhracat", u="mlr $", o="uc", dp=3, log=1, bas=2013, cek=lambda: db("TX.VAL.MRCH.CD.WT", 1e9), kop=[2013],
   d="Yurt dışına satılan malların değeri, milyar dolar.",
   x="2013'ten sonrası genel ticaret sistemine göredir, serbest bölgeleri de kapsar; 2013'te bu değişiklik ihracatı yaklaşık 10 milyar dolar artırır. Hizmet geliri (turizm gibi) dahil değildir.",
   k=[["1923–2012", "TÜİK", "Yıllara göre dış ticaret, 1923–2018 (arşiv kopyası)", TUIK], ["2013–", "Dünya Bankası, Dünya Ticaret Örgütü'nden", "TX.VAL.MRCH.CD.WT", "https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT"]]),
- dict(id="ith", n="İthalat", u="mlr $", o="uc", dp=3, bas=2013, cek=lambda: db("TM.VAL.MRCH.CD.WT", 1e9), kop=[2013],
+ dict(id="ith", n="İthalat", u="mlr $", o="uc", dp=3, log=1, bas=2013, cek=lambda: db("TM.VAL.MRCH.CD.WT", 1e9), kop=[2013],
   d="Yurt dışından alınan malların değeri, milyar dolar.",
   x="2013'ten sonrası genel ticaret sistemine göredir, serbest bölgeleri de kapsar.",
   k=[["1923–2012", "TÜİK", "Yıllara göre dış ticaret, 1923–2018 (arşiv kopyası)", TUIK], ["2013–", "Dünya Bankası, Dünya Ticaret Örgütü'nden", "TM.VAL.MRCH.CD.WT", DBL % "TM.VAL.MRCH.CD.WT"]]),

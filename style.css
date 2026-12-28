@@ -473,7 +473,7 @@ table.mini th{position:static}
 .rrow.dragging .drag{cursor:grabbing}
 .rowsmenu label:hover{background:var(--raise)}
 .rowsmenu input{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#d68b1e}
-.rowsbtns{display:flex;gap:6px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.rowsbtns{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .rowsbtns button{flex:1;font-size:12.5px;min-height:32px;padding:0 8px}
 .lane.ax{cursor:ew-resize;touch-action:pan-y}
 .lab div.ax{cursor:default}
@@ -532,3 +532,9 @@ table.mini th{position:static}
 .mkd{margin-top:10px;max-width:80ch}.mkd summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;padding:6px 0}
 .mkc .kop{margin:4px 0 0;font-size:12.5px}
 .kay th[rowspan]{position:static;vertical-align:top;text-align:left}
+.olc{display:inline-flex;margin-top:8px;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.olc button{border:0;border-radius:0;background:none;min-height:34px;height:34px;padding:0 12px;font-size:13px;color:var(--mute)}
+.olc button[aria-pressed="true"]{background:var(--raise2);color:var(--ink);font-weight:650}
+.olc button:focus-visible{outline-offset:-3px}
+.olcs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;border-top:1px solid var(--line);margin-top:6px;padding:8px 4px 4px;font-size:13px;color:var(--mute)}
+.olcs .olc{margin-top:4px}
